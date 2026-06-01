@@ -1,0 +1,7 @@
+<svg width="96" height="96" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sweet Medical">
+  
+  <path d="M16 28.5C16 28.5 2.5 21 2.5 11.8 2.5 7.5 5.9 4.5 9.6 4.5c2.6 0 4.9 1.5 6.4 3.8 1.5-2.3 3.8-3.8 6.4-3.8 3.7 0 7.1 3 7.1 7.3C29.5 21 16 28.5 16 28.5Z" fill="#C90000"></path>
+  
+  <rect x="14.1" y="7.6" width="3.8" height="11.4" rx="1.1" fill="#FFFFFF"></rect>
+  <rect x="10.1" y="11.6" width="11.8" height="3.8" rx="1.1" fill="#FFFFFF"></rect>
+</svg>

@@ -1,0 +1,11 @@
+<svg width="300" height="68" viewBox="0 0 300 68" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sweet Medical Design System">
+  
+  <g transform="translate(4,8)">
+    <path d="M26 51.5C26 51.5 4.5 39.5 4.5 24.8 4.5 18 9.9 13.2 15.8 13.2c4.1 0 7.8 2.4 10.2 6.1 2.4-3.7 6.1-6.1 10.2-6.1 5.9 0 11.3 4.8 11.3 11.6C47.5 39.5 26 51.5 26 51.5Z" transform="scale(1.02)" fill="#C90000"></path>
+    <rect x="22.6" y="20.5" width="6.8" height="20.4" rx="2" fill="#FFFFFF"></rect>
+    <rect x="15.4" y="27.7" width="21.2" height="6.8" rx="2" fill="#FFFFFF"></rect>
+  </g>
+  
+  <text x="72" y="32" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="700" fill="#111827">Sweet Medical</text>
+  <text x="73" y="52" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="500" fill="#6B7280" letter-spacing="0.3">Design System</text>
+</svg>
