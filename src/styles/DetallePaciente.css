@@ -1,0 +1,22 @@
+.detalle-paciente-page {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.detalle-paciente-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.detalle-paciente-top > .paciente-card,
+.detalle-paciente-top > .stats-card {
+  height: 100%;
+}
+
+@media (max-width: 1000px) {
+  .detalle-paciente-top {
+    grid-template-columns: 1fr;
+  }
+}

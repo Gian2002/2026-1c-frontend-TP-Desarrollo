@@ -2,7 +2,7 @@ export const pacienteMock = {
   nombre: 'Lucía Fernández',
   dni: '32.456.789',
   edad: 34,
-  obraSocial: 'OSDE',
+  obraSocial: 'OSDI',
   plan: '210',
 };
 

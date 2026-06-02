@@ -1,0 +1,65 @@
+.stats-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.stats-card__row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 44px;
+  padding: 10px 14px;
+
+  border-bottom: 1px solid var(--sm-border);
+}
+
+.stats-card__row:last-child {
+  border-bottom: 0;
+}
+
+.stats-card__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--sm-red-tint);
+  flex: none;
+}
+
+.stats-card__icon img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+}
+
+.stats-card__label {
+  color: var(--sm-fg-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stats-card__value {
+  color: var(--sm-fg-1);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.stats-card__value.is-success {
+  color: #15803d;
+}
+
+.stats-card__value.is-danger {
+  color: var(--sm-red);
+}
+
+.stats-card__value.is-warning {
+  color: #b45309;
+}

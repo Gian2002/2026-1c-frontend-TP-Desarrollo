@@ -1,0 +1,135 @@
+.historial-turnos {
+  margin-top: 22px;
+  padding: 18px;
+}
+
+.historial-turnos__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.historial-turnos__head h2 {
+  margin: 0 0 4px;
+  color: var(--sm-fg-1);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.historial-turnos__head p {
+  margin: 0;
+  color: var(--sm-fg-3);
+  font-size: 13px;
+}
+
+.historial-turnos__search {
+  width: min(360px, 100%);
+  flex: none;
+}
+
+.historial-turnos__filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.historial-turnos__filters button {
+  border: 1px solid var(--sm-border);
+  background: #fff;
+  color: var(--sm-fg-3);
+
+  border-radius: var(--sm-radius-sm);
+  padding: 8px 14px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.historial-turnos__filters button:hover {
+  border-color: var(--sm-red);
+  color: var(--sm-red);
+}
+
+.historial-turnos__filters button.is-active {
+  border-color: var(--sm-red);
+  color: var(--sm-red);
+  background: var(--sm-red-tint);
+}
+
+.historial-turnos__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--sm-border);
+  border-radius: var(--sm-radius-md);
+}
+
+.historial-turnos__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  background: #fff;
+}
+
+.historial-turnos__table th {
+  text-align: left;
+  color: var(--sm-fg-3);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sm-border);
+  background: var(--sm-bg-subtle);
+}
+
+.historial-turnos__table td {
+  color: var(--sm-fg-1);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sm-border);
+  vertical-align: middle;
+}
+
+.historial-turnos__table tbody tr:hover {
+  background: #fafafa;
+}
+
+.historial-turnos__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.historial-turnos__table td {
+  padding: 16px 14px;
+}
+
+.historial-turnos__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.historial-turnos__date svg {
+  color: var(--sm-fg-3);
+  flex: none;
+}
+
+.historial-turnos__empty {
+  text-align: center;
+  color: var(--sm-fg-3) !important;
+  padding: 26px !important;
+}
+
+@media (max-width: 760px) {
+  .historial-turnos__head {
+    flex-direction: column;
+  }
+
+  .historial-turnos__search {
+    width: 100%;
+  }
+}
