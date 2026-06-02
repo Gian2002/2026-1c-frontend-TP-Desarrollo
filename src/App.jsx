@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import AppShell from './layouts/AppShell';
 import { patientNav, demoPatientUser } from './config/nav';
+import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
 import BuscarMedicos from './pages/BuscarMedicos';
 import MisTurnos from './pages/MisTurnos';
@@ -10,6 +11,9 @@ import MiPerfil from './pages/MiPerfil';
 export default function App() {
   return (
     <Routes>
+      {/* Página pública / landing */}
+      <Route index element={<LandingPage />} />
+      
       <Route
         element={
           <AppShell
@@ -25,6 +29,7 @@ export default function App() {
         <Route path="turnos" element={<MisTurnos />} />
         <Route path="notificaciones" element={<Notificaciones />} />
         <Route path="perfil" element={<MiPerfil />} />
+        
       </Route>
     </Routes>
   );
