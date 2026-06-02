@@ -1,0 +1,87 @@
+.paciente-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paciente-card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.paciente-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--sm-red-tint);
+  color: var(--sm-red);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+}
+
+.paciente-card__nombre {
+  margin: 0 0 4px;
+  color: var(--sm-fg-1);
+  font-size: 18px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.paciente-card__estado {
+  display: inline-flex;
+  align-items: center;
+
+  color: var(--sm-success-fg, #15803d);
+  background: var(--sm-success-bg, #dcfce7);
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.paciente-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+}
+
+.paciente-card__dato {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  min-width: 0;
+  color: var(--sm-fg-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.paciente-card__dato svg {
+  flex: none;
+  color: var(--sm-fg-3);
+}
+
+.paciente-card__dato span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paciente-card__dato b {
+  color: var(--sm-fg-1);
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .paciente-card__grid {
+    grid-template-columns: 1fr;
+  }
+}
