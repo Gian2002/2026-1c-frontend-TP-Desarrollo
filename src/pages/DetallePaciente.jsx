@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import Placeholder from './Placeholder';
 import PacienteCard from '../components/paciente-card/pacienteCard';
-import StatsCard from '../components/stats-card/StatsCard';
 import PanelTurnos from '../components/panel-turnos/PanelTurnos';
 
 import usePacienteDetalle from '../hooks/usePacienteDetalle';
@@ -14,11 +13,19 @@ import canceladoIcon from '../assets/icons/cancelado.svg';
 import pendienteIcon from '../assets/icons/pendiente.svg';
 import confirmadoIcon from '../assets/icons/confirmado.svg';
 
-import '../styles/DetallePaciente.css';
+import '../styles/pages/DetallePaciente.css';
+
+function normalizarFechaParaInput(fecha) {
+  if (!fecha) return '';
+
+  const [dia, mes, anio] = fecha.split('/');
+  return `${anio}-${mes}-${dia}`;
+}
 
 export default function DetallePaciente() {
   const [busquedaTurnos, setBusquedaTurnos] = useState('');
   const [estadoTurnos, setEstadoTurnos] = useState('Todos');
+  const [fechaFiltro, setFechaFiltro] = useState('');
 
   const {
     paciente,
@@ -36,6 +43,14 @@ export default function DetallePaciente() {
   } = useHistorialTurnos({
     busqueda: busquedaTurnos,
     estado: estadoTurnos,
+  });
+
+  const turnosFiltrados = turnos.filter((turno) => {
+    const coincideFecha =
+      fechaFiltro === '' ||
+      normalizarFechaParaInput(turno.fecha) === fechaFiltro;
+
+    return coincideFecha;
   });
 
   const cargando = cargandoPaciente || cargandoStats;
@@ -87,23 +102,24 @@ export default function DetallePaciente() {
               <PacienteCard
                 nombre={paciente.nombre}
                 dni={paciente.dni}
+                fechaNacimiento={paciente.fechaNacimiento}
                 edad={paciente.edad}
                 obraSocial={paciente.obraSocial}
                 plan={paciente.plan}
               />
-
-              <StatsCard items={pacienteStats} />
             </div>
 
             <PanelTurnos
               titulo="Historial de turnos"
               descripcion="Buscá por profesional, fecha, servicio, sede o estado."
-              turnos={turnos}
+              turnos={turnosFiltrados}
               cargando={cargandoTurnos}
               busqueda={busquedaTurnos}
               onBusquedaChange={setBusquedaTurnos}
               estado={estadoTurnos}
               onEstadoChange={setEstadoTurnos}
+              fechaFiltro={fechaFiltro}
+              onFechaFiltroChange={setFechaFiltro}
             />
           </>
         )}

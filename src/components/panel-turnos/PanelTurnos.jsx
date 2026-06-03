@@ -2,9 +2,12 @@ import Card from '../card/Card';
 import Icon from '../icon/Icon';
 import SearchInput from '../form/SearchInput';
 import Pill from '../pill/Pill';
+import usePaginacion from '../../hooks/usePaginacion';
+import Input from '../form/Input';
 import './PanelTurnos.css';
 
 const FILTROS_ESTADO = ['Todos', 'Confirmado', 'Realizado', 'Cancelado'];
+const TURNOS_POR_PAGINA = 7;
 
 export default function PanelTurnos({
   titulo = 'Historial de turnos',
@@ -15,36 +18,68 @@ export default function PanelTurnos({
   onBusquedaChange,
   estado = 'Todos',
   onEstadoChange,
+  fechaFiltro = '',
+  onFechaFiltroChange,
 }) {
-  return (
-    <Card className="historial-turnos">
-      <div className="historial-turnos__head">
-        <div>
-          <h2>{titulo}</h2>
-          <p>{descripcion}</p>
-        </div>
+    const {
+        paginaActual,
+        totalPaginas,
+        itemsPaginados: turnosPaginados,
+        irPaginaAnterior,
+        irPaginaSiguiente,
+    } = usePaginacion(turnos, TURNOS_POR_PAGINA, [busqueda, estado, fechaFiltro]);
 
-        <SearchInput
-          value={busqueda}
-          onChange={(e) => onBusquedaChange?.(e.target.value)}
-          placeholder="Buscar en historial..."
-          className="historial-turnos__search"
-          aria-label="Buscar en historial de turnos"
-        />
-      </div>
+    return (
+        <Card className="historial-turnos">
+        <div className="historial-turnos__head">
+    <div>
+        <h2>{titulo}</h2>
+        <p>{descripcion}</p>
+    </div>
 
-      <div className="historial-turnos__filters">
-        {FILTROS_ESTADO.map((filtro) => (
-          <button
-            key={filtro}
-            type="button"
-            className={estado === filtro ? 'is-active' : ''}
-            onClick={() => onEstadoChange?.(filtro)}
-          >
-            {filtro}
-          </button>
-        ))}
-      </div>
+    <SearchInput
+        value={busqueda}
+        onChange={(e) => onBusquedaChange?.(e.target.value)}
+        placeholder="Buscar en historial..."
+        className="historial-turnos__search"
+        aria-label="Buscar en historial de turnos"
+    />
+    </div>
+
+<div className="historial-turnos__filters-row">
+  <div className="historial-turnos__filters">
+    {FILTROS_ESTADO.map((filtro) => (
+      <button
+        key={filtro}
+        type="button"
+        className={estado === filtro ? 'is-active' : ''}
+        onClick={() => onEstadoChange?.(filtro)}
+      >
+        {filtro}
+      </button>
+    ))}
+  </div>
+
+  <div className="historial-turnos__date-tools">
+    <Input
+      type="date"
+      value={fechaFiltro}
+      onChange={(e) => onFechaFiltroChange?.(e.target.value)}
+      className="historial-turnos__date-filter"
+      aria-label="Filtrar por fecha"
+    />
+
+    {fechaFiltro && (
+      <button
+        type="button"
+        className="historial-turnos__clear-date"
+        onClick={() => onFechaFiltroChange?.('')}
+      >
+        Limpiar fecha
+      </button>
+    )}
+  </div>
+</div>
 
       <div className="historial-turnos__table-wrap">
         <table className="historial-turnos__table">
@@ -76,7 +111,7 @@ export default function PanelTurnos({
             )}
 
             {!cargando &&
-              turnos.map((turno) => (
+              turnosPaginados.map((turno) => (
                 <tr key={turno.id}>
                   <td>
                     <span className="historial-turnos__date">
@@ -97,6 +132,38 @@ export default function PanelTurnos({
           </tbody>
         </table>
       </div>
+
+      {!cargando && turnos.length > TURNOS_POR_PAGINA && (
+        <div className="historial-turnos__pagination">
+          <span>
+            Página {paginaActual} de {totalPaginas}
+          </span>
+
+          <div className="historial-turnos__pagination-actions">
+            <button
+              type="button"
+              className="historial-turnos__pagination-btn"
+              onClick={irPaginaAnterior}
+              disabled={paginaActual === 1}
+              aria-label="Página anterior"
+              title="Página anterior"
+            >
+              <Icon name="chevronLeft" size={18} />
+            </button>
+
+            <button
+              type="button"
+              className="historial-turnos__pagination-btn"
+              onClick={irPaginaSiguiente}
+              disabled={paginaActual === totalPaginas}
+              aria-label="Página siguiente"
+              title="Página siguiente"
+            >
+              <Icon name="chevronRight" size={18} />
+            </button>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

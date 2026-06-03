@@ -3,6 +3,7 @@ export const pacienteMock = {
   dni: '32.456.789',
   edad: 34,
   obraSocial: 'OSDI',
+  fechaNacimiento: '11/04/2000',
   plan: '210',
 };
 
