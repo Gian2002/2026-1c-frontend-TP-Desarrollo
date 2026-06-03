@@ -1,6 +1,13 @@
 import { Routes, Route } from 'react-router-dom';
+
 import AppShell from './layouts/AppShell';
-import { patientNav, demoPatientUser } from './config/nav';
+import {
+  patientNav,
+  providerNav,
+  demoPatientUser,
+  demoProviderUser,
+} from './config/nav';
+
 import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
 import BuscarMedicos from './pages/BuscarMedicos';
@@ -17,6 +24,7 @@ export default function App() {
 
       {/* Portal del paciente */}
       <Route
+        path="paciente"
         element={
           <AppShell
             nav={patientNav}
@@ -28,7 +36,7 @@ export default function App() {
       >
         <Route path="home" element={<Home />} />
         <Route path="buscar" element={<BuscarMedicos />} />
-        <Route path="turnos" element={<MisTurnos />} />
+        <Route path="turnos" element={<MisTurnos variant="paciente" />} />
         <Route path="notificaciones" element={<Notificaciones />} />
         <Route path="perfil" element={<MiPerfil />} />
       </Route>
@@ -38,14 +46,20 @@ export default function App() {
         path="medico"
         element={
           <AppShell
-            nav={patientNav}
+            nav={providerNav}
             role="Portal del médico"
-            user={demoPatientUser}
+            user={demoProviderUser}
             notifCount={2}
           />
         }
       >
+        <Route path="home" element={<Home />} />
+        <Route path="turnos" element={<MisTurnos variant="medico" />} />
+        {/* <Route path="disponibilidad" element={<Disponibilidad />} /> */}
+        {/* <Route path="pacientes" element={<Pacientes />} /> */}
         <Route path="pacientes/:id" element={<DetallePaciente />} />
+        <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="perfil" element={<MiPerfil />} />
       </Route>
     </Routes>
   );

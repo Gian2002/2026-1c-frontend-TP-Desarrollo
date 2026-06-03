@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 import Placeholder from './Placeholder';
 import PacienteCard from '../components/paciente-card/pacienteCard';
@@ -23,6 +24,8 @@ function normalizarFechaParaInput(fecha) {
 }
 
 export default function DetallePaciente() {
+  const { id } = useParams();
+
   const [busquedaTurnos, setBusquedaTurnos] = useState('');
   const [estadoTurnos, setEstadoTurnos] = useState('Todos');
   const [fechaFiltro, setFechaFiltro] = useState('');
@@ -30,17 +33,19 @@ export default function DetallePaciente() {
   const {
     paciente,
     cargando: cargandoPaciente,
-  } = usePacienteDetalle();
+    error: errorPaciente,
+  } = usePacienteDetalle(id);
 
   const {
     stats,
     cargando: cargandoStats,
-  } = usePacienteStats();
+  } = usePacienteStats(id);
 
   const {
     turnos,
     cargando: cargandoTurnos,
   } = useHistorialTurnos({
+    pacienteId: id,
     busqueda: busquedaTurnos,
     estado: estadoTurnos,
   });
@@ -94,6 +99,12 @@ export default function DetallePaciente() {
       >
         {cargando && (
           <p className="sm-loading-text">Cargando datos del paciente...</p>
+        )}
+
+        {!cargando && errorPaciente && (
+          <p className="sm-loading-text">
+            No pudimos encontrar ese paciente.
+          </p>
         )}
 
         {!cargando && paciente && stats && (
