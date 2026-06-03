@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import Icon from '../components/icon/Icon';
 import HelpCard from '../components/help-card/HelpCard';
+import sweetMedicalLogo from '../assets/logos/sweet-medical-wordmark.png';
 
 export default function Sidebar({
   brand = 'Sweet Medical',
@@ -11,12 +12,14 @@ export default function Sidebar({
   return (
     <aside className="sm-side">
       <div className="sm-side-lock">
-        <div className="sq">SM</div>
-        <div>
-          <b>{brand}</b>
-          <small>{role}</small>
-        </div>
+        <img
+          src={sweetMedicalLogo}
+          alt={brand}
+          className="sm-side-logo"
+        />
+        <small className="sm-side-role">{role}</small>
       </div>
+
       <nav className="sm-nav">
         {nav.map((item) => (
           <NavLink
@@ -31,6 +34,7 @@ export default function Sidebar({
           </NavLink>
         ))}
       </nav>
+
       <div style={{ marginTop: 'auto' }}>
         {bottomSlot ?? <HelpCard />}
       </div>

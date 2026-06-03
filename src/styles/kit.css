@@ -64,3 +64,25 @@ a{color:inherit}
 .sm-divider{height:1px;background:var(--sm-border);border:0;margin:0}
 .sm-avatar{border-radius:50%;overflow:hidden;background:var(--sm-red-tint);flex:none}
 .sm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-side-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sm-side-logo {
+  width: 155px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sm-side-role {
+  color: var(--sm-fg-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-left: 2px;
+}
