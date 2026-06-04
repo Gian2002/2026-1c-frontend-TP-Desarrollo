@@ -1,14 +1,41 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { loginMock } from '../mocks/usuariosMock';
 import { Link } from 'react-router-dom';
 import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
 import '../styles/pages/LoginPage.css';
 import sweetMedicalMark from '../assets/logos/sweet-medical-mark.svg';
+import Icon from '../components/icon/Icon';
 
 export default function LoginPage() {
   const [recordarme, setRecordarme] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+const handleLogin = () => {
+    setError('');
+    setLoading(true);
+
+    loginMock(email, password)
+      .then(({ usuario }) => {
+        // Redirigís según el rol
+        if (usuario.rol === 'paciente') navigate('/paciente/home');
+        else if (usuario.rol === 'medico') navigate('/medico/home');
+        else navigate('/');
+      })
+      .catch(err => {
+        setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   return (
     <main className="login-page">
@@ -29,14 +56,41 @@ export default function LoginPage() {
             type="email"
             placeholder="Ingresá tu email"
             iconLeft="mail"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
           />
 
-          <Input
-            label="Contraseña"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Ingresá tu contraseña"
-            iconLeft="lock"
-          />
+          <div style={{ position: 'relative' }}>
+  <Input
+    label="Contraseña"
+    type={showPassword ? 'text' : 'password'}
+    placeholder="Ingresá tu contraseña"
+    iconLeft="lock"
+    value={password}
+    onChange={e => setPassword(e.target.value)}
+  />
+  <button
+    type="button"
+    onClick={() => setShowPassword(v => !v)}
+    style={{
+      position: 'absolute',
+      right: '12px',
+      bottom: '10px',
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      padding: 0,
+      display: 'flex',
+      color: '#9CA3AF'
+    }}
+  >
+    <Icon name={showPassword ? 'x' : 'eye'} size={16} />
+  </button>
+</div>
+
+            {error && (
+            <p className="login-card__error">{error}</p>
+            )}
 
           <div className="login-card__row">
             <Checkbox
@@ -47,8 +101,11 @@ export default function LoginPage() {
             <a href="#" className="login-card__forgot">¿Olvidaste tu contraseña?</a>
           </div>
 
-          <Button variant="primary" className="login-card__submit">
-            Iniciar sesión
+            <Button variant="primary"
+            className="login-card__submit"
+            onClick={handleLogin}
+            disabled={loading}>
+            {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </Button>
 
           <div className="login-card__divider">

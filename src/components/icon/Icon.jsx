@@ -46,6 +46,8 @@ const SM_ICON_PATHS = {
   filter:      'M22 3H2l8 9.46V19l4 2v-8.54L22 3z',
   more:        'circle:12,12,1|circle:19,12,1|circle:5,12,1',
   lock: 'rect:3,11,18,11,2|M7 11V7a5 5 0 0 1 10 0v4',
+  eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z|circle:12,12,3',
+  eyeOff: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94|M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19|m1 1-18-18',
 };
 
 export default function Icon({ name, size = 20, color = 'currentColor', strokeWidth = 2, fill = 'none', style, className }) {

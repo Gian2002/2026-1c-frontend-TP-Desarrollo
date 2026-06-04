@@ -47,6 +47,13 @@
   box-shadow: var(--sm-shadow-lg);
 }
 
+.login-card__error {
+  font-size: 13px;
+  color: var(--sm-danger-fg);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
 .login-card__title {
   font-size: 26px;
   font-weight: 800;
