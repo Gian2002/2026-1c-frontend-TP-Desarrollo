@@ -45,6 +45,7 @@ const SM_ICON_PATHS = {
   logOut:      'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9',
   filter:      'M22 3H2l8 9.46V19l4 2v-8.54L22 3z',
   more:        'circle:12,12,1|circle:19,12,1|circle:5,12,1',
+  lock: 'rect:3,11,18,11,2|M7 11V7a5 5 0 0 1 10 0v4',
 };
 
 export default function Icon({ name, size = 20, color = 'currentColor', strokeWidth = 2, fill = 'none', style, className }) {

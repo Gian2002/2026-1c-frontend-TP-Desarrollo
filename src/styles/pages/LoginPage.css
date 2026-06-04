@@ -1,0 +1,151 @@
+.login-page {
+  min-height: 100vh;
+  background: #9B1C1C;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 32px 16px;
+  position: relative;
+}
+
+.login-brand {
+  position: absolute;
+  top: 140px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;  /* ← centra horizontalmente */
+  gap: 10px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.login-brand__logo {
+  height: 32px;
+  width: auto;
+}
+
+.login-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: var(--sm-radius-xl);
+  padding: 40px 44px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--sm-shadow-lg);
+}
+
+.login-card__title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--sm-red);
+  text-align: center;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.login-card__subtitle {
+  font-size: 14px;
+  color: var(--sm-fg-3);
+  text-align: center;
+  line-height: 1.55;
+  margin-bottom: 28px;
+}
+
+.login-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 20px;
+}
+
+.login-card__forgot {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sm-red);
+  text-decoration: none;
+}
+
+.login-card__forgot:hover {
+  color: var(--sm-red-hover);
+}
+
+.login-card__submit {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.login-card__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.login-card__divider::before,
+.login-card__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sm-border);
+}
+
+.login-card__divider span {
+  font-size: 13px;
+  color: var(--sm-fg-4);
+}
+
+.login-card__register-link {
+  display: block;
+  text-decoration: none;
+}
+
+.login-card__register-link .sm-btn {
+  width: 100%;
+}
+
+.login-footer-badges {
+  display: flex;
+  width: 100%;
+  padding: 0 30px 8px;
+}
+
+.login-footer-badges span {
+  flex: 1;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-family: var(--sm-font);
+}
+
+.login-footer-badges span:first-child {
+  text-align: left;
+}
+
+.login-footer-badges span:last-child {
+  text-align: right;
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-footer-badges {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}
