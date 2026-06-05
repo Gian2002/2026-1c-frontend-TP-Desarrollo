@@ -5,6 +5,7 @@ const VARIANT_CLASS = {
   secondary: 'sm-btn-sec',
   ghost: 'sm-btn-ghost',
   danger: 'sm-btn-danger',
+  success: 'sm-btn-success',
 };
 
 export default function Button({

@@ -30,14 +30,14 @@ export default function App() {
             nav={patientNav}
             role="Portal del paciente"
             user={demoPatientUser}
-            notifCount={2}
+            variant="paciente"
           />
         }
       >
         <Route path="home" element={<Home />} />
         <Route path="buscar" element={<BuscarMedicos />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
-        <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="notificaciones" element={<Notificaciones variant="paciente" />} />
         <Route path="perfil" element={<MiPerfil />} />
       </Route>
 
@@ -49,7 +49,7 @@ export default function App() {
             nav={providerNav}
             role="Portal del médico"
             user={demoProviderUser}
-            notifCount={2}
+            variant="medico"
           />
         }
       >
@@ -58,7 +58,7 @@ export default function App() {
         {/* <Route path="disponibilidad" element={<Disponibilidad />} /> */}
         {/* <Route path="pacientes" element={<Pacientes />} /> */}
         <Route path="pacientes/:id" element={<DetallePaciente />} />
-        <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
         <Route path="perfil" element={<MiPerfil />} />
       </Route>
     </Routes>

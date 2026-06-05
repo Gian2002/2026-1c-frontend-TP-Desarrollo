@@ -1,13 +1,15 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import Card from '../card/Card';
 import Button from '../button/Button';
 import Pill from '../pill/Pill';
 import Icon from '../icon/Icon';
 import ConfirmModal from '../confirm-modal/confirmModal';
+import ReprogramarModal from '../reprogramar-modal/ReprogramarModal';
 
 import useConfirmModal from '../../hooks/useConfirmModal';
-import { getTextoFechaTurno } from '../../utils/fechasTurnos';
+import { getTextoFechaTurno, esTurnoPasado } from '../../utils/fechasTurnos';
 
 import './turnoCard.css';
 
@@ -29,10 +31,18 @@ function formatearCosto(costo) {
 }
 
 function TurnoInfoMedico({ turno }) {
+  const pacienteId = turno.paciente?.id;
+
   return (
     <>
       <div className="turno-card__persona">
-        <h3>{turno.paciente.nombre}</h3>
+        {pacienteId ? (
+          <Link to={`/medico/pacientes/${pacienteId}`} className="turno-card__nombre-link">
+            <h3>{turno.paciente.nombre}</h3>
+          </Link>
+        ) : (
+          <h3>{turno.paciente.nombre}</h3>
+        )}
         <p>
           DNI {turno.paciente.dni} · {turno.paciente.edad} años
         </p>
@@ -67,18 +77,18 @@ function TurnoInfoPaciente({ turno }) {
       </div>
 
       <div className="turno-card__info">
-       <div>
-        <div className="turno-card__practica-row">
+        <div>
+          <div className="turno-card__practica-row">
             <strong>{turno.practica}</strong>
 
             {costoFormateado && (
-            <span className="turno-card__costo">
+              <span className="turno-card__costo">
                 {costoFormateado}
-            </span>
+              </span>
             )}
-        </div>
+          </div>
 
-        <span>{turno.sede}</span>
+          <span>{turno.sede}</span>
         </div>
 
         <div className="turno-card__meta">
@@ -90,19 +100,10 @@ function TurnoInfoPaciente({ turno }) {
   );
 }
 
-function TurnoActions({ variant, turno }) {
-  const navigate = useNavigate();
+function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, onConfirmarTurno, onFeedback }) {
   const esMedico = variant === 'medico';
-
+  const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
   const cancelModal = useConfirmModal();
-
-  const pacienteId = turno.paciente?.id;
-
-  const handleVerPaciente = () => {
-    if (!pacienteId) return;
-
-    navigate(`/medico/pacientes/${pacienteId}`);
-  };
 
   const handleAbrirCancelar = () => {
     cancelModal.openModal(turno);
@@ -113,37 +114,90 @@ function TurnoActions({ variant, turno }) {
     cancelModal.closeModal();
   };
 
+  // Manejadores placeholder para las nuevas acciones
+  const handleConfirmar = () => {
+    if (onConfirmarTurno) {
+      onConfirmarTurno(turno.id);
+      if (onFeedback) onFeedback('Turno confirmado exitosamente');
+    }
+  };
+
+  const handleAbrirRealizado = () => {
+    if (onMarcarRealizado) {
+      onMarcarRealizado(turno.id);
+      if (onFeedback) onFeedback('Turno marcado como realizado');
+    }
+  };
+
+  const handleAbrirReprogramar = () => {
+    setIsReprogramarOpen(true);
+  };
+
+  const handleCerrarReprogramar = () => {
+    setIsReprogramarOpen(false);
+  };
+
+  const handleConfirmarReprogramacion = (disponibilidad) => {
+    if (onReprogramarTurno) {
+      onReprogramarTurno(turno.id, disponibilidad);
+      if (onFeedback) onFeedback('Turno reprogramado exitosamente');
+    }
+    handleCerrarReprogramar();
+  };
+
   return (
     <>
       <div className="turno-card__acciones">
-        {esMedico ? (
+        {esMedico && turno.estado === 'Pendiente' && (
+          <Button
+            variant="success"
+            iconLeft="check"
+            onClick={handleConfirmar}
+          >
+            Confirmar
+          </Button>
+        )}
+
+        {esMedico && turno.estado === 'Confirmado' && (
           <>
+            {esTurnoPasado(turno) && (
+              <Button
+                variant="ghost"
+                iconLeft="checkCircle"
+                onClick={handleAbrirRealizado}
+              >
+                Realizado
+              </Button>
+            )}
             <Button
               variant="ghost"
-              iconLeft="user"
-              onClick={handleVerPaciente}
-              disabled={!pacienteId}
+              iconLeft="calendar"
+              onClick={handleAbrirReprogramar}
             >
-              Ver paciente
-            </Button>
-
-            <Button variant="ghost" iconLeft="pencil">
-              Modificar
+              Reprogramar
             </Button>
           </>
-        ) : (
-          <Button variant="ghost" iconLeft="calendar">
+        )}
+
+        {!esMedico && turno.estado !== 'Realizado' && turno.estado !== 'Cancelado' && (
+          <Button
+            variant="ghost"
+            iconLeft="calendar"
+            onClick={handleAbrirReprogramar}
+          >
             Reprogramar
           </Button>
         )}
 
-        <Button
-          variant="danger"
-          iconLeft="xCircle"
-          onClick={handleAbrirCancelar}
-        >
-          Cancelar
-        </Button>
+        {turno.estado !== 'Realizado' && turno.estado !== 'Cancelado' && (
+          <Button
+            variant="danger"
+            iconLeft="xCircle"
+            onClick={handleAbrirCancelar}
+          >
+            Cancelar
+          </Button>
+        )}
       </div>
 
       <ConfirmModal
@@ -155,11 +209,26 @@ function TurnoActions({ variant, turno }) {
         confirmLabel="Sí, cancelar"
         cancelLabel="Volver"
       />
+
+      <ReprogramarModal
+        open={isReprogramarOpen}
+        onClose={handleCerrarReprogramar}
+        turno={turno}
+        variant={variant}
+        onConfirmarReprogramacion={handleConfirmarReprogramacion}
+      />
     </>
   );
 }
 
-export default function TurnoCard({ turno, variant = 'medico' }) {
+export default function TurnoCard({
+  turno,
+  variant = 'medico',
+  onReprogramarTurno,
+  onMarcarRealizado,
+  onConfirmarTurno,
+  onFeedback,
+}) {
   const esMedico = variant === 'medico';
 
   return (
@@ -181,7 +250,14 @@ export default function TurnoCard({ turno, variant = 'medico' }) {
         </Pill>
       </div>
 
-      <TurnoActions variant={variant} turno={turno} />
+      <TurnoActions
+        variant={variant}
+        turno={turno}
+        onReprogramarTurno={onReprogramarTurno}
+        onMarcarRealizado={onMarcarRealizado}
+        onConfirmarTurno={onConfirmarTurno}
+        onFeedback={onFeedback}
+      />
     </Card>
   );
 }

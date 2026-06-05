@@ -10,6 +10,10 @@ export default function TurnosSection({
   turnos = [],
   emptyText = 'No hay turnos para mostrar.',
   variant = 'medico',
+  onReprogramarTurno,
+  onMarcarRealizado,
+  onConfirmarTurno,
+  onFeedback,
 }) {
   return (
     <section className="turnos-section">
@@ -27,6 +31,10 @@ export default function TurnosSection({
               key={turno.id}
               turno={turno}
               variant={variant}
+              onReprogramarTurno={onReprogramarTurno}
+              onMarcarRealizado={onMarcarRealizado}
+              onConfirmarTurno={onConfirmarTurno}
+              onFeedback={onFeedback}
             />
           ))}
         </div>

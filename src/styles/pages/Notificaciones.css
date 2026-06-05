@@ -1,0 +1,31 @@
+.notificaciones-container {
+  padding: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.notificaciones-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.notificaciones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notificaciones-feedback,
+.notificaciones-empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--sm-fg-3);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .notificaciones-container {
+    padding: 16px;
+  }
+}
