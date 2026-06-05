@@ -1,7 +1,7 @@
 .turno-card {
   padding: 18px;
   display: grid;
-  grid-template-columns: 96px minmax(220px, 1.35fr) minmax(220px, 1fr) auto auto;
+  grid-template-columns: 96px 2.5fr 1.8fr 110px 3.5fr;
   gap: 18px;
   align-items: center;
 }
@@ -92,6 +92,7 @@
   flex-wrap: wrap;
 }
 
+
 .turno-card__acciones .sm-btn-ghost {
   color: var(--sm-fg-2);
 }
@@ -180,4 +181,21 @@
   color: var(--sm-red);
   font-size: 14px;
   font-weight: 800;
+}
+
+/* Estilos para el enlace del nombre del paciente */
+.turno-card__nombre-link {
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 5px; /* Reemplaza el margin-bottom del h3 */
+}
+
+.turno-card__nombre-link h3 {
+  margin: 0; /* Reseteamos el margen porque se lo dimos al Link */
+  transition: color 0.15s ease;
+}
+
+.turno-card__nombre-link:hover h3 {
+  color: var(--sm-red);
+  text-decoration: underline;
 }

@@ -3,9 +3,9 @@
 
 export const patientNav = [
   { id: 'home',           label: 'Inicio',          icon: 'home',          to: '/paciente/home' },
-  { id: 'buscar',         label: 'Buscar médicos',  icon: 'search',        to: '/paciente/buscar' },
+  { id: 'buscar',         label: 'Buscar turnos',   icon: 'search',        to: '/paciente/buscar' },
   { id: 'turnos',         label: 'Mis turnos',      icon: 'calendarCheck', to: '/paciente/turnos' },
-  { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/paciente/notificaciones', count: 2 },
+  { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/paciente/notificaciones' },
   { id: 'perfil',         label: 'Mi perfil',       icon: 'user',          to: '/paciente/perfil' },
 ];
 

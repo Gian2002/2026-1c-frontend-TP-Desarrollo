@@ -75,3 +75,28 @@ export function convertirFechaInputAFechaTurno(fechaInput) {
 
   return `${dia}/${mes}/${anio}`;
 }
+
+export function parseFechaHoraTurno(turno) {
+  if (!turno?.fecha || !turno?.hora) return null;
+
+  const fechaTurno = parseFechaTurno(turno.fecha);
+  if (!fechaTurno) return null;
+
+  const [hora, minutos] = turno.hora.split(':').map(Number);
+  if (Number.isNaN(hora) || Number.isNaN(minutos)) return null;
+
+  return new Date(
+    fechaTurno.getFullYear(),
+    fechaTurno.getMonth(),
+    fechaTurno.getDate(),
+    hora,
+    minutos
+  );
+}
+
+export function esTurnoPasado(turno, ahora = new Date()) {
+  const fechaHora = parseFechaHoraTurno(turno);
+  if (!fechaHora) return false;
+
+  return ahora >= fechaHora;
+}

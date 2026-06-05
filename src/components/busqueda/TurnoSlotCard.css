@@ -1,0 +1,20 @@
+.turno-slot-card{display:grid;grid-template-columns:56px 1fr 1px minmax(200px,230px);gap:18px;padding:18px 20px;margin-bottom:12px;align-items:center}
+
+.turno-slot-card__info h4{margin:0;font-size:17px;font-weight:700;color:var(--sm-fg-1)}
+.turno-slot-card__servicio{font-size:13.5px;color:var(--sm-fg-3);margin:2px 0 8px}
+.turno-slot-card__fecha{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--sm-fg-1)}
+.turno-slot-card__fecha svg{color:var(--sm-red)}
+.turno-slot-card__sede{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sm-fg-3);margin-top:4px}
+
+.turno-slot-card__vline{background:var(--sm-border);align-self:stretch}
+
+.turno-slot-card__right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.turno-slot-card__costo{font-size:21px;font-weight:800;color:var(--sm-fg-1);display:flex;align-items:baseline;gap:8px}
+.turno-slot-card__costo-base{font-size:13px;font-weight:600;color:var(--sm-fg-4)}
+.turno-slot-card__right .sm-btn{width:100%;justify-content:center}
+
+@media (max-width: 860px){
+  .turno-slot-card{grid-template-columns:56px 1fr}
+  .turno-slot-card__vline{display:none}
+  .turno-slot-card__right{grid-column:1 / -1;align-items:stretch}
+}

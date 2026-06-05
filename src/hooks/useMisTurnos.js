@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { TURNOS_MOCK } from '../mocks/turnosMock';
 import { crearOptionsDesdeValores } from '../utils/options';
@@ -13,7 +13,57 @@ const FECHA_OPTIONS = [
 ];
 
 export default function useMisTurnos({ filtros }) {
-  const turnos = TURNOS_MOCK;
+  const [turnos, setTurnos] = useState(TURNOS_MOCK);
+
+  const reprogramarTurno = (turnoId, disponibilidad) => {
+    if (!turnoId || !disponibilidad) return;
+
+    const [fecha, hora] = disponibilidad.split(' - ');
+    if (!fecha || !hora) return;
+
+    setTurnos((prev) =>
+      prev.map((turno) =>
+        turno.id === turnoId
+          ? {
+            ...turno,
+            fecha,
+            hora,
+            estado: 'Confirmado',
+          }
+          : turno
+      )
+    );
+  };
+
+  const marcarTurnoRealizado = (turnoId) => {
+    if (!turnoId) return;
+
+    setTurnos((prev) =>
+      prev.map((turno) =>
+        turno.id === turnoId
+          ? {
+            ...turno,
+            estado: 'Realizado',
+          }
+          : turno
+      )
+    );
+  };
+
+  const confirmarTurno = (turnoId) => {
+    if (!turnoId) return;
+
+    setTurnos((prev) =>
+      prev.map((turno) =>
+        turno.id === turnoId
+          ? {
+            ...turno,
+            estado: 'Confirmado',
+          }
+          : turno
+      )
+    );
+  };
 
   const turnosFiltrados = useMemo(() => {
     const texto = filtros.busqueda.trim().toLowerCase();
@@ -91,5 +141,8 @@ export default function useMisTurnos({ filtros }) {
     sedeOptions,
     especialidadOptions,
     fechaOptions: FECHA_OPTIONS,
+    reprogramarTurno,
+    marcarTurnoRealizado,
+    confirmarTurno,
   };
 }

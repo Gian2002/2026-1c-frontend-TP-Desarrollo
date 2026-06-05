@@ -53,6 +53,8 @@ a{color:inherit}
 .sm-btn-ghost:hover{color:var(--sm-red-hover)}
 .sm-btn-danger{background:#fff;color:var(--sm-danger-fg);border-color:var(--sm-danger-bg)}
 .sm-btn-danger:hover{background:var(--sm-danger-bg)}
+.sm-btn-success{background:#fff;color:var(--sm-success-fg);border-color:var(--sm-success-bg)}
+.sm-btn-success:hover{background:var(--sm-success-bg)}
 .sm-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--sm-radius-pill);font-size:12.5px;font-weight:600;white-space:nowrap}
 .sm-pill-success{background:var(--sm-success-bg);color:var(--sm-success-fg)}
 .sm-pill-warning{background:var(--sm-warning-bg);color:var(--sm-warning-fg)}
