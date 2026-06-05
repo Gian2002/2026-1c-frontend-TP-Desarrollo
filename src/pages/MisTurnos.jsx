@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import PageHeader from '../components/page-header/PageHeader';
 import Card from '../components/card/Card';
 import TurnosSection from '../components/turno-section/turnoSection';
 import BarraFiltrosTurnos from '../components/barra-filtros-turnos/barraFiltroTurnos';
+import ToastMessage from '../components/toast-message/ToastMessage';
 
 import useMisTurnos from '../hooks/useMisTurnos';
 import usePaginacion from '../hooks/usePaginacion';
@@ -24,6 +25,7 @@ export default function MisTurnos({ variant = 'paciente' }) {
   const esMedico = variant === 'medico';
 
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+  const [toastMessage, setToastMessage] = useState('');
 
   function handleChangeFiltro(nombre, valor) {
     setFiltros((prev) => ({
@@ -32,7 +34,21 @@ export default function MisTurnos({ variant = 'paciente' }) {
     }));
   }
 
-    const {
+  const handleToast = (message) => {
+    setToastMessage(message);
+  };
+
+  useEffect(() => {
+    if (!toastMessage) return undefined;
+
+    const timer = setTimeout(() => {
+      setToastMessage('');
+    }, 2500);
+
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
+
+  const {
     cargando,
     error,
     turnosHoy,
@@ -41,6 +57,9 @@ export default function MisTurnos({ variant = 'paciente' }) {
     sedeOptions,
     especialidadOptions,
     fechaOptions,
+    reprogramarTurno,
+    marcarTurnoRealizado,
+    confirmarTurno,
   } = useMisTurnos({ filtros });
 
   const paginacionHoy = usePaginacion(
@@ -67,6 +86,9 @@ export default function MisTurnos({ variant = 'paciente' }) {
       />
 
       <div className="mis-turnos">
+        {toastMessage && (
+          <ToastMessage message={toastMessage} />
+        )}
         <BarraFiltrosTurnos
           esMedico={esMedico}
           filtros={filtros}
@@ -101,6 +123,10 @@ export default function MisTurnos({ variant = 'paciente' }) {
               turnos={paginacionHoy.itemsPaginados}
               emptyText="No hay turnos para hoy."
               variant={variant}
+              onReprogramarTurno={reprogramarTurno}
+              onMarcarRealizado={marcarTurnoRealizado}
+              onConfirmarTurno={confirmarTurno}
+              onFeedback={handleToast}
             />
 
             {turnosHoy.length > TURNOS_POR_PAGINA && (
@@ -122,6 +148,10 @@ export default function MisTurnos({ variant = 'paciente' }) {
               turnos={paginacionProximos.itemsPaginados}
               emptyText="No hay próximos turnos."
               variant={variant}
+              onReprogramarTurno={reprogramarTurno}
+              onMarcarRealizado={marcarTurnoRealizado}
+              onConfirmarTurno={confirmarTurno}
+              onFeedback={handleToast}
             />
 
             {turnosProximos.length > TURNOS_POR_PAGINA && (
