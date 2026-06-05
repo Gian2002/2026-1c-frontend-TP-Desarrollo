@@ -16,6 +16,7 @@ import Notificaciones from './pages/Notificaciones';
 import MiPerfil from './pages/MiPerfil';
 import DetallePaciente from './pages/DetallePaciente';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 
 export default function App() {
   return (
@@ -25,6 +26,9 @@ export default function App() {
 
       {/* Página pública / login */}
       <Route path="login" element={<LoginPage />} />
+
+      {/* Página pública / register */}
+      <Route path="registro" element={<RegisterPage />} />
 
       {/* Portal del paciente */}
       <Route
