@@ -15,6 +15,8 @@ import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
 import MiPerfil from './pages/MiPerfil';
 import DetallePaciente from './pages/DetallePaciente';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import Placeholder from './pages/Placeholder';
 
 export default function App() {
@@ -22,6 +24,12 @@ export default function App() {
     <Routes>
       {/* Página pública / landing */}
       <Route index element={<LandingPage />} />
+
+      {/* Página pública / login */}
+      <Route path="login" element={<LoginPage />} />
+
+      {/* Página pública / register */}
+      <Route path="registro" element={<RegisterPage />} />
 
       {/* Portal del paciente */}
       <Route
