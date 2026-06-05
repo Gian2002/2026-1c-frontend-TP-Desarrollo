@@ -73,7 +73,7 @@ export default function LandingPage() {
           <a href="#centros-medicos">Centros médicos</a>
         </nav>
 
-        <Link to="/app" className="landing-login-link">
+        <Link to="/login" className="landing-login-link">
           <Button variant="primary" iconLeft="user">
             LOGIN
           </Button>

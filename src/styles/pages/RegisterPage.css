@@ -1,0 +1,193 @@
+.register-page {
+  min-height: 100vh;
+  background: #9B1C1C;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 32px 16px;
+  position: relative;
+}
+
+.register-brand {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.register-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  padding: 60px 0 20px;
+}
+
+.register-card {
+  background: #fff;
+  border-radius: var(--sm-radius-xl);
+  padding: 40px 48px;
+  width: 100%;
+  max-width: 560px;       /* más ancho que el login */
+  box-shadow: var(--sm-shadow-lg);
+}
+
+.register-card__title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--sm-red);
+  text-align: center;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.register-card__subtitle {
+  font-size: 14px;
+  color: var(--sm-fg-3);
+  text-align: center;
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+
+/* Selector de rol */
+.register-card__rol {
+  display: flex;
+  background: var(--sm-bg-subtle);
+  border-radius: var(--sm-radius-md);
+  padding: 4px;
+  margin-bottom: 20px;
+  gap: 4px;
+}
+
+.register-rol__btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: var(--sm-radius-sm);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--sm-font);
+  color: var(--sm-fg-3);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.register-rol__btn.active {
+  background: #fff;
+  color: var(--sm-red);
+  box-shadow: var(--sm-shadow-xs);
+}
+
+/* Fila nombre + apellido */
+.register-card__row-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.register-card__password-hint {
+  font-size: 12px;
+  color: var(--sm-fg-4);
+  margin-top: 6px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.register-card__terms {
+  margin-bottom: 16px;
+}
+
+.register-card__link {
+  color: var(--sm-red);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.register-card__link:hover {
+  color: var(--sm-red-hover);
+}
+
+.register-card__error {
+  font-size: 13px;
+  color: var(--sm-danger-fg);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.register-card__submit {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.register-card__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.register-card__divider::before,
+.register-card__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sm-border);
+}
+
+.register-card__divider span {
+  font-size: 13px;
+  color: var(--sm-fg-4);
+}
+
+.register-card__login {
+  font-size: 13px;
+  color: var(--sm-fg-3);
+  text-align: center;
+  margin: 0;
+}
+
+/* Footer badges — igual que LoginPage */
+.register-footer-badges {
+  display: flex;
+  width: 100%;
+  padding: 0 30px 8px;
+}
+
+.register-footer-badges span {
+  flex: 1;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-family: var(--sm-font);
+}
+
+.register-footer-badges span:first-child { text-align: left; }
+.register-footer-badges span:last-child  { text-align: right; }
+
+@media (max-width: 580px) {
+  .register-card {
+    padding: 28px 20px;
+  }
+
+  .register-card__row-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .register-footer-badges {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}
