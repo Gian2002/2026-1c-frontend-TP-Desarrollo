@@ -1,0 +1,7 @@
+table.home-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.home-tbl th{text-align:left;font:var(--sm-label);color:var(--sm-fg-3);padding:8px 10px;border-bottom:1px solid var(--sm-border)}
+table.home-tbl td{padding:13px 10px;border-bottom:1px solid var(--sm-border);color:var(--sm-fg-2)}
+table.home-tbl tr:last-child td{border-bottom:0}
+table.home-tbl tr:hover td{background:var(--sm-bg-subtle)}
+.home-date{display:flex;align-items:center;gap:8px;color:var(--sm-fg-1);font-weight:600}
+.home-date .ic{color:var(--sm-red)}

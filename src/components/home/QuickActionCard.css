@@ -1,0 +1,7 @@
+.home-qa{padding:18px;position:relative}
+.home-qa .sm-icirc{margin-bottom:12px}
+.home-qa b{font-size:15.5px;color:var(--sm-fg-1);display:block;margin-bottom:4px}
+.home-qa p{font-size:13px;color:var(--sm-fg-3);margin:0 0 12px;line-height:1.45}
+.home-qa__link{font-size:13.5px;color:var(--sm-red);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.home-qa__link:hover{color:var(--sm-red-hover)}
+.home-qa__badge{position:absolute;top:16px;left:46px;background:var(--sm-red);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
