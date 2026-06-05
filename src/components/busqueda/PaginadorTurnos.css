@@ -1,0 +1,7 @@
+.paginador{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.paginador__btn{min-width:38px;height:38px;border:1px solid var(--sm-border-strong);background:#fff;border-radius:var(--sm-radius-sm);font-weight:600;font-size:14px;color:var(--sm-fg-2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 6px}
+.paginador__btn:hover:not(:disabled):not(.is-active){border-color:var(--sm-red);color:var(--sm-red)}
+.paginador__btn.is-active{background:var(--sm-red);border-color:var(--sm-red);color:#fff}
+.paginador__btn.is-active:hover{background:var(--sm-red-hover);border-color:var(--sm-red-hover);color:#fff}
+.paginador__btn:disabled{opacity:.45;cursor:not-allowed}
+.paginador__gap{color:var(--sm-fg-4);padding:0 2px}

@@ -10,11 +10,12 @@ import {
 
 import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
-import BuscarMedicos from './pages/BuscarMedicos';
+import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
 import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
 import MiPerfil from './pages/MiPerfil';
 import DetallePaciente from './pages/DetallePaciente';
+import Placeholder from './pages/Placeholder';
 
 export default function App() {
   return (
@@ -35,7 +36,7 @@ export default function App() {
         }
       >
         <Route path="home" element={<Home />} />
-        <Route path="buscar" element={<BuscarMedicos />} />
+        <Route path="buscar" element={<BuscarTurnosAsistente />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
         <Route path="notificaciones" element={<Notificaciones />} />
         <Route path="perfil" element={<MiPerfil />} />
@@ -53,7 +54,15 @@ export default function App() {
           />
         }
       >
-        <Route path="home" element={<Home />} />
+        <Route
+          path="home"
+          element={
+            <Placeholder
+              title="Inicio"
+              subtitle="El panel del médico se diseña en una próxima etapa."
+            />
+          }
+        />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
         {/* <Route path="disponibilidad" element={<Disponibilidad />} /> */}
         {/* <Route path="pacientes" element={<Pacientes />} /> */}

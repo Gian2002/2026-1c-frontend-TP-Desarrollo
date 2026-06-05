@@ -1,0 +1,8 @@
+.resumen-reserva__head{margin:0 0 14px;font-size:14.5px;color:var(--sm-fg-1);font-weight:600}
+.resumen-reserva__lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow:auto}
+.resumen-reserva__lista li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px}
+.resumen-reserva__lista li.is-ok{color:var(--sm-success-fg)}
+.resumen-reserva__lista li.is-error{color:var(--sm-danger-fg)}
+.resumen-reserva__lista li > svg{flex:none;margin-top:1px}
+.resumen-reserva__lista b{display:block;color:var(--sm-fg-1);font-weight:600}
+.resumen-reserva__lista span{color:var(--sm-fg-3)}
