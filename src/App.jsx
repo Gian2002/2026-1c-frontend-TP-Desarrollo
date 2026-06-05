@@ -1,0 +1,66 @@
+import { Routes, Route } from 'react-router-dom';
+
+import AppShell from './layouts/AppShell';
+import {
+  patientNav,
+  providerNav,
+  demoPatientUser,
+  demoProviderUser,
+} from './config/nav';
+
+import LandingPage from './pages/LandingPage';
+import Home from './pages/Home';
+import BuscarMedicos from './pages/BuscarMedicos';
+import MisTurnos from './pages/MisTurnos';
+import Notificaciones from './pages/Notificaciones';
+import MiPerfil from './pages/MiPerfil';
+import DetallePaciente from './pages/DetallePaciente';
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Página pública / landing */}
+      <Route index element={<LandingPage />} />
+
+      {/* Portal del paciente */}
+      <Route
+        path="paciente"
+        element={
+          <AppShell
+            nav={patientNav}
+            role="Portal del paciente"
+            user={demoPatientUser}
+            notifCount={2}
+          />
+        }
+      >
+        <Route path="home" element={<Home />} />
+        <Route path="buscar" element={<BuscarMedicos />} />
+        <Route path="turnos" element={<MisTurnos variant="paciente" />} />
+        <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="perfil" element={<MiPerfil />} />
+      </Route>
+
+      {/* Portal del médico */}
+      <Route
+        path="medico"
+        element={
+          <AppShell
+            nav={providerNav}
+            role="Portal del médico"
+            user={demoProviderUser}
+            notifCount={2}
+          />
+        }
+      >
+        <Route path="home" element={<Home />} />
+        <Route path="turnos" element={<MisTurnos variant="medico" />} />
+        {/* <Route path="disponibilidad" element={<Disponibilidad />} /> */}
+        {/* <Route path="pacientes" element={<Pacientes />} /> */}
+        <Route path="pacientes/:id" element={<DetallePaciente />} />
+        <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="perfil" element={<MiPerfil />} />
+      </Route>
+    </Routes>
+  );
+}
