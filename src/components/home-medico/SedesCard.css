@@ -1,0 +1,62 @@
+.home-medico__sedes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-5);
+}
+
+.home-medico__sedes h3 {
+  margin: 0;
+}
+
+.home-medico__sedes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-medico__sede-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-3) 0;
+  border-bottom: 1px solid var(--sm-border);
+}
+
+.home-medico__sede-row:last-child {
+  border-bottom: none;
+}
+
+.home-medico__sede-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-red-tint);
+  color: var(--sm-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-medico__sede-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-medico__sede-info p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.home-medico__sede-nombre {
+  font: var(--sm-body-strong);
+  color: var(--sm-fg-1);
+}
+
+.home-medico__sede-dias {
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}

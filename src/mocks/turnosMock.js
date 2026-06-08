@@ -300,13 +300,13 @@ export const TURNOS_MOCK = [
   },
   {
     id: 14,
-    fecha: '03/06/2026',
+    fecha: new Date().toLocaleDateString('es-AR'),
     hora: '11:30',
     estado: 'Confirmado',
     costo: 18000,
     paciente: {
       id: 6,
-      nombre: 'Camila Torres',
+      nombre: 'Lionel Messi',
       dni: '43.009.774',
       edad: 25,
       obraSocial: 'Medicuz',
@@ -323,7 +323,7 @@ export const TURNOS_MOCK = [
   },
   {
     id: 15,
-    fecha: '03/06/2026',
+    fecha: new Date().toLocaleDateString('es-AR'),
     hora: '12:15',
     estado: 'Pendiente',
     costo: 25000,
@@ -346,7 +346,7 @@ export const TURNOS_MOCK = [
   },
   {
     id: 16,
-    fecha: '03/06/2026',
+    fecha: new Date().toLocaleDateString('es-AR'),
     hora: '13:00',
     estado: 'Confirmado',
     costo: 20000,

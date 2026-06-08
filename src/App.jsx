@@ -19,6 +19,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import Placeholder from './pages/Placeholder';
 import HomeMedico from './pages/HomeMedico';
+import DisponibilidadYServicios from './pages/DisponibilidadYServicios';
 
 export default function App() {
   return (
@@ -65,7 +66,7 @@ export default function App() {
       >
         <Route path="home" element={<HomeMedico />} />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
-        {/* <Route path="disponibilidad" element={<Disponibilidad />} /> */}
+        <Route path="/medico/disponibilidad" element={<DisponibilidadYServicios />} />
         {/* <Route path="pacientes" element={<Pacientes />} /> */}
         <Route path="pacientes/:id" element={<DetallePaciente />} />
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
