@@ -12,7 +12,7 @@ function iniciales(nombre) {
     .join('');
 }
 
-export default function ResumenMedicoCard({ medico }) {  // ← saca stats de los props
+export default function ResumenMedicoCard({ medico }) {
   return (
     <Card className="resumen-medico">
       <div className="resumen-medico__perfil">

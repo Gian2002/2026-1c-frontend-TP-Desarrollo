@@ -79,16 +79,15 @@
   table-layout: fixed;
 }
 
-/* Anchos fijos por columna — el layout no cambia al filtrar filas */
-.tabla-disp__tabla th:nth-child(1) { width: 10%; }  /* Día */
-.tabla-disp__tabla th:nth-child(2) { width: 14%; }  /* Horario */
-.tabla-disp__tabla th:nth-child(3) { width: 18%; }  /* Sede */
+.tabla-disp__tabla th:nth-child(1) { width: 10%; } 
+.tabla-disp__tabla th:nth-child(2) { width: 14%; }  
+.tabla-disp__tabla th:nth-child(3) { width: 18%; }  
 .tabla-disp__tabla th:nth-child(4) {
    width: 18%;
    padding-left: var(--sm-space-6); 
-}  /* Modalidad */
-.tabla-disp__tabla th:nth-child(5) { width: 18%; }  /* Servicio asociado */
-.tabla-disp__tabla th:nth-child(6) { width: 22%; }  /* Acciones */
+} 
+.tabla-disp__tabla th:nth-child(5) { width: 18%; }
+.tabla-disp__tabla th:nth-child(6) { width: 22%; } 
 
 .tabla-disp__tabla th {
   text-align: left;
@@ -127,7 +126,6 @@
   flex-shrink: 0;
 }
 
-/* Reemplaza el Pill para controlar alineación con el header */
 .tabla-disp__mod {
   display: inline-flex;
   align-items: center;

@@ -79,14 +79,12 @@
   table-layout: fixed;
 }
 
-/* Anchos por columna — reducir Modalidad o sede achica el espacio
-   antes de Estado, corriendo esa columna hacia la izquierda */
-.tabla-serv__tabla th:nth-child(1) { width: 22%; }  /* Servicio */
-.tabla-serv__tabla th:nth-child(2) { width: 12%; }  /* Categoría */
-.tabla-serv__tabla th:nth-child(3) { width: 14%; }  /* Duración estimada */
-.tabla-serv__tabla th:nth-child(4) { width: 23%; }  /* Modalidad o sede */
-.tabla-serv__tabla th:nth-child(5) { width: 7%; }  /* Estado */
-.tabla-serv__tabla th:nth-child(6) { width: 22%; }  /* Acciones */
+.tabla-serv__tabla th:nth-child(1) { width: 22%; } 
+.tabla-serv__tabla th:nth-child(2) { width: 12%; } 
+.tabla-serv__tabla th:nth-child(3) { width: 14%; }
+.tabla-serv__tabla th:nth-child(4) { width: 23%; }  
+.tabla-serv__tabla th:nth-child(5) { width: 7%; } 
+.tabla-serv__tabla th:nth-child(6) { width: 22%; } 
 
 .tabla-serv__tabla th:last-child {
   text-align: center;

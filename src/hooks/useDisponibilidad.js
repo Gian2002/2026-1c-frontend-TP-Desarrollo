@@ -22,8 +22,6 @@ const SERVICIOS_INICIAL = [
   { id: 5, nombre: 'Seguimiento',            categoria: 'Práctica',     duracion: '20 min', sedes: ['Teleconsulta'],               estado: 'Activo' },
 ];
 
-// Los tabs usan plural ('Especialidades', 'Prácticas') pero el campo
-// categoria en los datos usa singular. Este mapa traduce entre ambos.
 const CATEGORIA_TAB_MAP = {
   'Especialidades': 'Especialidad',
   'Prácticas':      'Práctica',
