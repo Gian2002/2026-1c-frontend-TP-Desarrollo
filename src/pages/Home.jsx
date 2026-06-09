@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import PageHeader from '../components/page-header/PageHeader';
 import Button from '../components/button/Button';
 import Card from '../components/card/Card';
 import Icon from '../components/icon/Icon';
+import ConfirmModal from '../components/confirm-modal/confirmModal';
+import ReprogramarModal from '../components/reprogramar-modal/ReprogramarModal';
+import useConfirmModal from '../hooks/useConfirmModal';
 
 import ProximoTurnoCard from '../components/home/ProximoTurnoCard';
 import CoberturaCard from '../components/home/CoberturaCard';
@@ -49,6 +53,8 @@ const QUICK_ACTIONS = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
+  const cancelModal = useConfirmModal();
   const {
     cargando,
     error,
@@ -56,6 +62,7 @@ export default function Home() {
     cobertura,
     proximosTurnos,
     notificaciones,
+    cancelarTurno,
   } = useHomeDashboard();
 
   return (
@@ -93,7 +100,11 @@ export default function Home() {
       {!cargando && !error && (
         <>
           <div className="home-grid2">
-            <ProximoTurnoCard turno={proximoTurno} />
+            <ProximoTurnoCard
+              turno={proximoTurno}
+              onChangeTurno={() => setIsReprogramarOpen(true)}
+              onCancelTurno={() => cancelModal.openModal(proximoTurno)}
+            />
             <CoberturaCard cobertura={cobertura} />
           </div>
 
@@ -122,6 +133,28 @@ export default function Home() {
               ))}
             </div>
           </Card>
+
+          <ReprogramarModal
+            open={isReprogramarOpen}
+            onClose={() => setIsReprogramarOpen(false)}
+            turno={proximoTurno}
+            onConfirmarReprogramacion={() => setIsReprogramarOpen(false)}
+          />
+
+          <ConfirmModal
+            open={cancelModal.isOpen}
+            onClose={cancelModal.closeModal}
+            onConfirm={() => {
+              if (cancelModal.context?.id) {
+                cancelarTurno(cancelModal.context.id);
+              }
+              cancelModal.closeModal();
+            }}
+            title="Cancelar turno"
+            message="¿Estás seguro de que querés cancelar este turno?"
+            confirmLabel="Sí, cancelar"
+            cancelLabel="Volver"
+          />
         </>
       )}
     </div>

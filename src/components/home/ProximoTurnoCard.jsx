@@ -18,7 +18,7 @@ const ESTADO_VARIANT = {
   Realizado: 'neutral',
 };
 
-export default function ProximoTurnoCard({ turno }) {
+export default function ProximoTurnoCard({ turno, onChangeTurno, onCancelTurno }) {
   const navigate = useNavigate();
 
   if (!turno) {
@@ -78,10 +78,14 @@ export default function ProximoTurnoCard({ turno }) {
         <Button variant="primary" onClick={() => navigate('/paciente/turnos')}>
           Ver detalle
         </Button>
-        <Button variant="secondary" iconLeft="calendarCheck">
+        <Button
+          variant="secondary"
+          iconLeft="calendarCheck"
+          onClick={onChangeTurno}
+        >
           Cambiar turno
         </Button>
-        <Button variant="danger" iconLeft="xCircle">
+        <Button variant="danger" iconLeft="xCircle" onClick={onCancelTurno}>
           Cancelar turno
         </Button>
       </div>
