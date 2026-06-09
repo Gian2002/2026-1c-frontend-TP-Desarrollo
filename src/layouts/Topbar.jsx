@@ -3,6 +3,7 @@ import { useState } from 'react';
 import NotificationBell from '../components/notification-bell/NotificationBell';
 import Avatar from '../components/avatar/Avatar';
 import Button from '../components/button/Button';
+import Icon from '../components/icon/Icon';
 import ConfirmModal from '../components/confirm-modal/confirmModal';
 
 export default function Topbar({
@@ -11,6 +12,7 @@ export default function Topbar({
   notifCount = 0,
   onNotifClick,
   onLogout,
+  onMenuClick,
 }) {
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
@@ -22,7 +24,17 @@ export default function Topbar({
   return (
     <>
       <header className="sm-top">
-        <div className="wm">{wordmark}</div>
+        <div className="sm-top__left">
+          <button
+            type="button"
+            className="sm-top__menu"
+            onClick={onMenuClick}
+            aria-label="Abrir menú"
+          >
+            <Icon name="menu" size={22} />
+          </button>
+          <div className="wm">{wordmark}</div>
+        </div>
 
         <div className="sm-top__actions">
           <NotificationBell count={notifCount} onClick={onNotifClick} />
@@ -43,7 +55,7 @@ export default function Topbar({
             onClick={() => setLogoutModalOpen(true)}
             className="sm-top__logout"
           >
-            Salir
+            <span className="sm-top__logout-label">Salir</span>
           </Button>
         </div>
       </header>

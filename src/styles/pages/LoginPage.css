@@ -76,7 +76,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 4px 0 20px;
+  margin: 20px 0 20px;
+  text-align: end;
 }
 
 .login-card__forgot {
@@ -93,6 +94,7 @@
 .login-card__submit {
   width: 100%;
   margin-bottom: 18px;
+  justify-content: center;
 }
 
 .login-card__divider {
@@ -122,12 +124,13 @@
 
 .login-card__register-link .sm-btn {
   width: 100%;
+  justify-content: center;
 }
 
 .login-footer-badges {
   display: flex;
   width: 100%;
-  padding: 0 30px 8px;
+  padding: 20px 30px 8px;
 }
 
 .login-footer-badges span {

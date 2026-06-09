@@ -35,7 +35,8 @@ export default function TablaProximosTurnos({ turnos }) {
         </Link>
       </div>
 
-      <table className="home-tbl">
+      <div className="home-tbl-wrap">
+        <table className="home-tbl">
         <thead>
           <tr>
             <th>Fecha y hora</th>
@@ -74,7 +75,8 @@ export default function TablaProximosTurnos({ turnos }) {
             );
           })}
         </tbody>
-      </table>
+        </table>
+      </div>
     </Card>
   );
 }

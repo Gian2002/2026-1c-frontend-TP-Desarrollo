@@ -92,3 +92,33 @@ a{color:inherit}
   line-height: 1.25;
   margin-left: 2px;
 }
+
+/* ---------- Responsive shell: sidebar como drawer en mobile ---------- */
+.sm-side{overflow-y:auto}
+.sm-top__left{display:flex;align-items:center;gap:12px;min-width:0}
+.sm-top__menu{display:none;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--sm-fg-1);border-radius:var(--sm-radius-sm);cursor:pointer;flex:none}
+.sm-top__menu:hover{background:var(--sm-bg-subtle)}
+.sm-side__close{display:none;align-self:flex-end;border:0;background:transparent;color:var(--sm-fg-3);cursor:pointer;padding:4px;margin-bottom:-8px;border-radius:var(--sm-radius-sm)}
+.sm-side__close:hover{background:var(--sm-bg-subtle);color:var(--sm-fg-1)}
+.sm-side-scrim{display:none}
+
+@media (max-width: 900px){
+  .sm-app{grid-template-columns:1fr}
+  .sm-side{position:fixed;top:0;left:0;height:100dvh;width:min(284px,84vw);z-index:60;transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--sm-shadow-lg)}
+  .sm-side.is-open{transform:translateX(0)}
+  .sm-side-scrim{display:block;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:55}
+  .sm-side__close{display:flex}
+  .sm-top__menu{display:flex}
+  .sm-top{padding:0 16px;gap:12px}
+  .sm-top .wm{font-size:18px}
+  .sm-top__logout{padding:11px 8px}
+  .sm-top__logout-label{display:none}
+  .sm-content{padding:20px 16px}
+  .sm-page-title{font-size:30px}
+}
+
+/* En pantallas muy chicas, el wordmark del topbar se oculta (el logo está en el drawer)
+   para que no se superponga con la campana de notificaciones. */
+@media (max-width: 420px){
+  .sm-top .wm{display:none}
+}
