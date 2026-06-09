@@ -12,8 +12,7 @@ export const patientNav = [
 export const providerNav = [
   { id: 'home',           label: 'Inicio',          icon: 'home',          to: '/medico/home' },
   { id: 'turnos',         label: 'Mis turnos',      icon: 'calendarCheck', to: '/medico/turnos' },
-  { id: 'disponibilidad', label: 'Disponibilidad',  icon: 'calendar',      to: '/medico/disponibilidad' },
-  { id: 'pacientes',      label: 'Pacientes',       icon: 'users',         to: '/medico/pacientes' },
+  { id: 'disponibilidad', label: 'Disponibilidad y servicios',  icon: 'calendar',      to: '/medico/disponibilidad' },
   { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/medico/notificaciones' },
   { id: 'perfil',         label: 'Mi perfil',       icon: 'stethoscope',   to: '/medico/perfil' },
 ];

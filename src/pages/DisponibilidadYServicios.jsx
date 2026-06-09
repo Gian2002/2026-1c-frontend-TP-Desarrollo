@@ -25,18 +25,14 @@ export default function DisponibilidadYServicios() {
 
   return (
     <main>
-      <div className="disponibilidad-header">
-        <div className="disponibilidad-header__left">
-          <PageHeader
-            title="Disponibilidad y servicios"
-            subtitle="Gestioná tu agenda semanal, las sedes donde atendés y los servicios que ofrecés."
-          />
-          <ResumenMedicoCard medico={medico} />
-        </div>
+      <PageHeader
+        title="Disponibilidad y servicios"
+        subtitle="Gestioná tu agenda semanal, las sedes donde atendés y los servicios que ofrecés."
+      />
 
-        <div className="disponibilidad-header__stats">
-          <EstadisticasCard stats={stats} />
-        </div>
+      <div className="disponibilidad-header">
+        <ResumenMedicoCard medico={medico} />
+        <EstadisticasCard stats={stats} />
       </div>
 
       <div className="disponibilidad">

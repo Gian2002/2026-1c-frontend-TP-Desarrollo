@@ -67,7 +67,6 @@ export default function App() {
         <Route path="home" element={<HomeMedico />} />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
         <Route path="/medico/disponibilidad" element={<DisponibilidadYServicios />} />
-        {/* <Route path="pacientes" element={<Pacientes />} /> */}
         <Route path="pacientes/:id" element={<DetallePaciente />} />
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
         <Route path="perfil" element={<MiPerfil />} />

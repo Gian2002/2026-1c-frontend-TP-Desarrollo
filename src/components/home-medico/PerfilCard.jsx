@@ -39,7 +39,6 @@ export default function PerfilCard({ medico, onGestionarDisponibilidad }) {
       <div className="home-medico__perfil-datos">
         <p><Mail size={15} /> {medico.email}</p>
         <p><Phone size={15} /> {medico.telefono}</p>
-        <p><Clock size={15} /> Duración promedio del turno: {medico.duracionTurno}</p>
       </div>
 
       <Button

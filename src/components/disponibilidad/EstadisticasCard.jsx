@@ -21,7 +21,6 @@ export default function EstadisticasCard({ stats }) {
           </div>
           <div className="disp-stat-row__right">
             <span className="disp-stat-row__value">{stats[key]}</span>
-            <span className="disp-stat-row__arrow">›</span>
           </div>
         </div>
       ))}

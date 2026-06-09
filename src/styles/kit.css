@@ -26,7 +26,9 @@ a{color:inherit}
 .sm-help button:hover{background:var(--sm-red-tint-2)}
 
 .sm-main{display:flex;flex-direction:column;min-width:0}
-.sm-top{height:72px;background:#fff;border-bottom:1px solid var(--sm-border);display:flex;align-items:center;gap:20px;padding:0 32px;position:sticky;top:0;z-index:5}
+.sm-top{height:72px;background:#fff;border-bottom:1px solid var(--sm-border);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;position:sticky;top:0;z-index:5}
+.sm-top__actions{display:flex;align-items:center;gap:14px}
+.sm-top__logout{white-space:nowrap}
 .sm-top .wm{font-size:22px;font-weight:800;color:var(--sm-red);letter-spacing:-.02em;white-space:nowrap}
 .sm-search{flex:1;max-width:440px;margin-left:auto;position:relative;display:flex;align-items:center}
 .sm-search svg{position:absolute;left:14px;color:var(--sm-fg-4)}

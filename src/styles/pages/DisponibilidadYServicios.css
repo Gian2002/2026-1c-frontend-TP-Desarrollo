@@ -1,21 +1,9 @@
 .disponibilidad-header {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
   gap: var(--sm-space-6);
+  align-items: stretch;
   margin-bottom: var(--sm-space-6);
-}
-
-.disponibilidad-header__left {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sm-space-1);
-  flex: 1.6;
-  min-width: 0;
-}
-
-.disponibilidad-header__stats {
-  flex: 1;
-  min-width: 0;
 }
 
 .disponibilidad {
@@ -24,9 +12,8 @@
   gap: var(--sm-space-6);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .disponibilidad-header {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: 1fr;
   }
 }
