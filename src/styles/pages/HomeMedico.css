@@ -1,0 +1,41 @@
+.home-medico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-6);
+}
+
+.home-medico__top {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  gap: var(--sm-space-6);
+  align-items: start;
+}
+
+.home-medico__cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sm-space-6);
+  align-items: start;
+}
+
+
+@media (max-width: 1024px) {
+  .home-medico__top,
+  .home-medico__cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-medico__perfil-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .home-medico__turno-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sm-space-3);
+  }
+}
