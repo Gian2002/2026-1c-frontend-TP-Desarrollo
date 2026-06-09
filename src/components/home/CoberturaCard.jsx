@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+
 import Card from '../card/Card';
 import Button from '../button/Button';
 import Pill from '../pill/Pill';
@@ -6,11 +7,18 @@ import IconCircle from '../icon-circle/IconCircle';
 
 import './CoberturaCard.css';
 
-export default function CoberturaCard({ cobertura }) {
+export default function CoberturaCard({
+  cobertura,
+  buttonLabel = 'Ir a Mi perfil',
+  onButtonClick,
+  className = '',
+}) {
   const navigate = useNavigate();
 
+  const handleClick = onButtonClick || (() => navigate('/paciente/perfil'));
+
   return (
-    <Card className="home-cov">
+    <Card className={`home-cov ${className}`.trim()}>
       <div className="home-sec-title">
         <IconCircle icon="shieldCheck" size={34} />
         Tu cobertura
@@ -19,12 +27,15 @@ export default function CoberturaCard({ cobertura }) {
       <dl className="home-cov__list">
         <dt>Obra social:</dt>
         <dd>{cobertura.obraSocial}</dd>
+
         <dt>Plan:</dt>
         <dd>{cobertura.plan}</dd>
+
         <dt>Estado:</dt>
         <dd>
           <Pill variant="success">{cobertura.estado}</Pill>
         </dd>
+
         <dt>Última actualización:</dt>
         <dd>{cobertura.ultimaActualizacion}</dd>
       </dl>
@@ -33,9 +44,9 @@ export default function CoberturaCard({ cobertura }) {
         variant="secondary"
         iconLeft="user"
         className="home-cov__edit"
-        onClick={() => navigate('/paciente/perfil')}
+        onClick={handleClick}
       >
-        Ir a Mi perfil
+        {buttonLabel}
       </Button>
     </Card>
   );

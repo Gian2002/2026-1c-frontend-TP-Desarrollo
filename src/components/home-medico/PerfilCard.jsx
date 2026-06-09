@@ -1,4 +1,4 @@
-import { Mail, Phone, Clock, ShieldCheck, Star, Monitor } from 'lucide-react';
+import { Mail, Phone, ShieldCheck, Star, Monitor } from 'lucide-react';
 
 import './PerfilCard.css';
 

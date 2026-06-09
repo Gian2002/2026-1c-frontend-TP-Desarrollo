@@ -13,11 +13,11 @@ import Home from './pages/Home';
 import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
 import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
-import MiPerfil from './pages/MiPerfil';
+import MiPerfilPaciente from './pages/MiPerfilPaciente';
+import MiPerfilMedico from './pages/MiPerfilMedico';
 import DetallePaciente from './pages/DetallePaciente';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import Placeholder from './pages/Placeholder';
 import HomeMedico from './pages/HomeMedico';
 import DisponibilidadYServicios from './pages/DisponibilidadYServicios';
 
@@ -49,7 +49,7 @@ export default function App() {
         <Route path="buscar" element={<BuscarTurnosAsistente />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
         <Route path="notificaciones" element={<Notificaciones variant="paciente" />} />
-        <Route path="perfil" element={<MiPerfil />} />
+        <Route path="perfil" element={<MiPerfilPaciente />} />
       </Route>
 
       {/* Portal del médico */}
@@ -69,7 +69,7 @@ export default function App() {
         <Route path="/medico/disponibilidad" element={<DisponibilidadYServicios />} />
         <Route path="pacientes/:id" element={<DetallePaciente />} />
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
-        <Route path="perfil" element={<MiPerfil />} />
+        <Route path="perfil" element={<MiPerfilMedico />} />
       </Route>
     </Routes>
   );
