@@ -88,3 +88,5 @@ export default function ProximoTurnoCard({ turno }) {
     </Card>
   );
 }
+
+
