@@ -30,6 +30,9 @@ export default function AppShell({
 
   return (
     <div className="sm-app">
+      <a href="#sm-main-content" className="sm-skip-link">
+        Saltar al contenido principal
+      </a>
       <Sidebar
         nav={nav}
         role={role}
@@ -45,7 +48,11 @@ export default function AppShell({
           onLogout={handleLogout}
           onMenuClick={() => setSidebarOpen(true)}
         />
-        <main className={`sm-content ${contentClassName}`.trim()}>
+        <main
+          id="sm-main-content"
+          className={`sm-content ${contentClassName}`.trim()}
+          tabIndex={-1}
+        >
           <Outlet context={notificacionesHook} />
         </main>
       </div>

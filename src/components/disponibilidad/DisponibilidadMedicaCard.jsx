@@ -19,17 +19,19 @@ export default function TablaDisponibilidad({
     <Card className="tabla-disp">
       <div className="tabla-disp__header">
         <div className="tabla-disp__titulo-grupo">
-          <span className="tabla-disp__titulo-icon"><MapPin size={20} /></span>
-          <h2 className="sm-h2">Disponibilidad médica</h2>
-          <div className="tabla-disp__tabs">
+          <span className="tabla-disp__titulo-icon"><MapPin size={20} aria-hidden="true" /></span>
+          <h2 className="sm-h2" id="disp-medica-titulo">Disponibilidad médica</h2>
+          <div className="tabla-disp__tabs" role="group" aria-label="Filtrar disponibilidad por modalidad">
             {TABS.map((tab) => (
               <button
                 key={tab}
+                type="button"
                 className={`tabla-disp__tab${tabActivo === tab ? ' tabla-disp__tab--activo' : ''}`}
+                aria-pressed={tabActivo === tab}
                 onClick={() => onCambiarTab(tab)}
               >
-                {tab === 'Presencial' && <User size={16} />}
-                {tab === 'Virtual'    && <Monitor size={16} />}
+                {tab === 'Presencial' && <User size={16} aria-hidden="true" />}
+                {tab === 'Virtual'    && <Monitor size={16} aria-hidden="true" />}
                 {tab}
               </button>
             ))}
@@ -41,15 +43,15 @@ export default function TablaDisponibilidad({
       </div>
 
       <div className="tabla-disp__wrap">
-        <table className="tabla-disp__tabla">
+        <table className="tabla-disp__tabla" aria-labelledby="disp-medica-titulo">
           <thead>
             <tr>
-              <th>Día</th>
-              <th>Horario</th>
-              <th>Sede</th>
-              <th>Modalidad</th>
-              <th>Servicio asociado</th>
-              <th>Acciones</th>
+              <th scope="col">Día</th>
+              <th scope="col">Horario</th>
+              <th scope="col">Sede</th>
+              <th scope="col">Modalidad</th>
+              <th scope="col">Servicio asociado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -60,29 +62,39 @@ export default function TablaDisponibilidad({
                 <td>
                   <span className="tabla-disp__sede">
                     {row.modalidad === 'Virtual'
-                      ? <Monitor size={20} />
-                      : <MapPin size={20} />}
+                      ? <Monitor size={20} aria-hidden="true" />
+                      : <MapPin size={20} aria-hidden="true" />}
                     {row.sede}
                   </span>
                 </td>
                 <td>
                   {row.modalidad === 'Virtual'
                     ? <span className="tabla-disp__mod tabla-disp__mod--virtual">
-                        <Monitor size={20} /> Virtual
+                        <Monitor size={20} aria-hidden="true" /> Virtual
                       </span>
                     : <span className="tabla-disp__mod tabla-disp__mod--presencial">
-                        <User size={20} /> Presencial
+                        <User size={20} aria-hidden="true" /> Presencial
                       </span>
                   }
                 </td>
                 <td>{row.servicio}</td>
                 <td>
                   <div className="tabla-disp__acciones">
-                    <button className="tabla-disp__btn-edit" onClick={() => onEditar(row)}>
-                      <Pencil size={20} /> Editar
+                    <button
+                      type="button"
+                      className="tabla-disp__btn-edit"
+                      onClick={() => onEditar(row)}
+                      aria-label={`Editar disponibilidad del ${row.dia}`}
+                    >
+                      <Pencil size={20} aria-hidden="true" /> Editar
                     </button>
-                    <button className="tabla-disp__btn-del" onClick={() => onEliminar(row.id)}>
-                      <Trash2 size={20} /> Eliminar
+                    <button
+                      type="button"
+                      className="tabla-disp__btn-del"
+                      onClick={() => onEliminar(row.id)}
+                      aria-label={`Eliminar disponibilidad del ${row.dia}`}
+                    >
+                      <Trash2 size={20} aria-hidden="true" /> Eliminar
                     </button>
                   </div>
                 </td>

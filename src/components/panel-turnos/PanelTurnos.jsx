@@ -47,12 +47,13 @@ export default function PanelTurnos({
     </div>
 
 <div className="historial-turnos__filters-row">
-  <div className="historial-turnos__filters">
+  <div className="historial-turnos__filters" role="group" aria-label="Filtrar por estado">
     {FILTROS_ESTADO.map((filtro) => (
       <button
         key={filtro}
         type="button"
         className={estado === filtro ? 'is-active' : ''}
+        aria-pressed={estado === filtro}
         onClick={() => onEstadoChange?.(filtro)}
       >
         {filtro}
@@ -83,13 +84,14 @@ export default function PanelTurnos({
 
       <div className="historial-turnos__table-wrap">
         <table className="historial-turnos__table">
+          <caption className="sr-only">{titulo}. {descripcion}</caption>
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Profesional</th>
-              <th>Servicio</th>
-              <th>Sede / modalidad</th>
-              <th>Estado</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Profesional</th>
+              <th scope="col">Servicio</th>
+              <th scope="col">Sede / modalidad</th>
+              <th scope="col">Estado</th>
             </tr>
           </thead>
 
@@ -134,8 +136,8 @@ export default function PanelTurnos({
       </div>
 
       {!cargando && turnos.length > TURNOS_POR_PAGINA && (
-        <div className="historial-turnos__pagination">
-          <span>
+        <nav className="historial-turnos__pagination" aria-label="Paginación del historial">
+          <span aria-live="polite">
             Página {paginaActual} de {totalPaginas}
           </span>
 
@@ -162,7 +164,7 @@ export default function PanelTurnos({
               <Icon name="chevronRight" size={18} />
             </button>
           </div>
-        </div>
+        </nav>
       )}
     </Card>
   );

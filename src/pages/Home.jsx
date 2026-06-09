@@ -70,7 +70,7 @@ export default function Home() {
       <PageHeader
         title={
           <>
-            Hola, Juan <span className="home-wave">👋</span>
+            Hola, Juan <span className="home-wave" aria-hidden="true">👋</span>
           </>
         }
         subtitle="Gestioná tus turnos, revisá tu cobertura y encontrá profesionales disponibles."

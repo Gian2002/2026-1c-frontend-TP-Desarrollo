@@ -85,6 +85,11 @@
   font-weight: 500;
   color: var(--sm-red);
   text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .login-card__forgot:hover {

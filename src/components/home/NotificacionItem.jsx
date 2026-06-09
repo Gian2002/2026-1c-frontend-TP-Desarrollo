@@ -7,13 +7,17 @@ export default function NotificacionItem({ notificacion }) {
 
   return (
     <div className="home-nrow">
-      <div className={`home-nrow__icon home-nrow__icon--${variant}`}>
+      <div className={`home-nrow__icon home-nrow__icon--${variant}`} aria-hidden="true">
         <Icon name={icono} size={18} />
       </div>
 
       <div className="home-nrow__body">
         <b>
-          {!leida && <span className="home-nrow__dot" />}
+          {!leida && (
+            <span className="home-nrow__dot">
+              <span className="sr-only">No leída: </span>
+            </span>
+          )}
           {titulo}
         </b>
         <p>{detalle}</p>
@@ -21,9 +25,9 @@ export default function NotificacionItem({ notificacion }) {
 
       <div className="home-nrow__time">{tiempo}</div>
 
-      <a href="#ver" className="home-nrow__action" onClick={(e) => e.preventDefault()}>
-        Ver detalles
-      </a>
+      <button type="button" className="home-nrow__action">
+        Ver detalles<span className="sr-only"> de {titulo}</span>
+      </button>
     </div>
   );
 }

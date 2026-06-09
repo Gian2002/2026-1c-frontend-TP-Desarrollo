@@ -7,15 +7,15 @@ import Card from '../card/Card';
 export default function AgendaSemanalCard({ agenda }) {
   return (
     <Card className="home-medico__semanal">
-      <h2 className="sm-h2">Agenda semanal</h2>
+      <h2 className="sm-h2" id="agenda-semanal-titulo">Agenda semanal</h2>
       <div className="home-medico__tabla-wrap">
-        <table className="home-medico__tabla">
+        <table className="home-medico__tabla" aria-labelledby="agenda-semanal-titulo">
           <thead>
             <tr>
-              <th>Día</th>
-              <th>Horario</th>
-              <th>Sede</th>
-              <th>Servicio</th>
+              <th scope="col">Día</th>
+              <th scope="col">Horario</th>
+              <th scope="col">Sede</th>
+              <th scope="col">Servicio</th>
             </tr>
           </thead>
           <tbody>
@@ -26,8 +26,8 @@ export default function AgendaSemanalCard({ agenda }) {
                 <td>
                   <span className="home-medico__td-sede">
                     {row.sede === 'Teleconsulta'
-                      ? <Monitor size={18} />
-                      : <MapPin size={18} />}
+                      ? <Monitor size={18} aria-hidden="true" />
+                      : <MapPin size={18} aria-hidden="true" />}
                     {row.sede}
                   </span>
                 </td>

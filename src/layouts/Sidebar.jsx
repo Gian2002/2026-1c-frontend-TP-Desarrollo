@@ -34,7 +34,7 @@ export default function Sidebar({
           <small className="sm-side-role">{role}</small>
         </div>
 
-        <nav className="sm-nav">
+        <nav className="sm-nav" aria-label="Navegación principal">
           {nav.map((item) => (
             <NavLink
               key={item.id}
@@ -45,7 +45,11 @@ export default function Sidebar({
             >
               <Icon name={item.icon} size={19} />
               {item.label}
-              {item.count ? <span className="ct">{item.count}</span> : null}
+              {item.count ? (
+                <span className="ct" aria-label={`${item.count} sin leer`}>
+                  {item.count}
+                </span>
+              ) : null}
             </NavLink>
           ))}
         </nav>

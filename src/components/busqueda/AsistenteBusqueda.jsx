@@ -135,20 +135,29 @@ export default function AsistenteBusqueda({ catalogos, valorInicial = SELECCION_
 
   return (
     <Card className="asistente">
-      <ol className="asistente__steps">
-        {PASOS.map((titulo, i) => (
-          <li
-            key={titulo}
-            className={`asistente__step${i === paso ? ' is-active' : ''}${i < paso ? ' is-done' : ''}`}
-          >
-            <button type="button" onClick={() => i <= paso && setPaso(i)} disabled={i > paso}>
-              <span className="asistente__step-num">
-                {i < paso ? <Icon name="check" size={14} /> : i + 1}
-              </span>
-              {titulo}
-            </button>
-          </li>
-        ))}
+      <ol className="asistente__steps" aria-label="Progreso de la búsqueda">
+        {PASOS.map((titulo, i) => {
+          const estado = i < paso ? 'completado' : i === paso ? 'actual' : 'pendiente';
+          return (
+            <li
+              key={titulo}
+              className={`asistente__step${i === paso ? ' is-active' : ''}${i < paso ? ' is-done' : ''}`}
+            >
+              <button
+                type="button"
+                onClick={() => i <= paso && setPaso(i)}
+                disabled={i > paso}
+                aria-current={i === paso ? 'step' : undefined}
+                aria-label={`Paso ${i + 1} de ${PASOS.length}: ${titulo} (${estado})`}
+              >
+                <span className="asistente__step-num" aria-hidden="true">
+                  {i < paso ? <Icon name="check" size={14} /> : i + 1}
+                </span>
+                {titulo}
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       <div className="asistente__body">{contenido[paso]}</div>

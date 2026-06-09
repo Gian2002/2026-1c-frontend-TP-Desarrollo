@@ -5,6 +5,15 @@ body{font-family:var(--sm-font);color:var(--sm-fg-2);background:var(--sm-bg-app)
 button{font-family:inherit;cursor:pointer}
 a{color:inherit}
 
+/* ---------- Accesibilidad ---------- */
+/* Foco visible y consistente para navegación por teclado */
+:focus-visible{outline:2px solid var(--sm-red);outline-offset:2px;border-radius:var(--sm-radius-sm)}
+/* Contenido solo para lectores de pantalla */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Enlace para saltar al contenido principal */
+.sm-skip-link{position:absolute;left:8px;top:-48px;z-index:100;background:var(--sm-red);color:#fff;padding:10px 16px;border-radius:var(--sm-radius-sm);font-weight:600;font-size:14px;text-decoration:none;transition:top .15s}
+.sm-skip-link:focus{top:8px}
+
 /* ---------- App shell ---------- */
 .sm-app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
 .sm-side{background:#fff;border-right:1px solid var(--sm-border);display:flex;flex-direction:column;padding:18px 16px;position:sticky;top:0;height:100vh}

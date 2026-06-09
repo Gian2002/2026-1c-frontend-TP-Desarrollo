@@ -98,10 +98,11 @@ const handleRegistro = () => {
           </p>
 
           {/* Selector de rol */}
-          <div className="register-card__rol">
+          <div className="register-card__rol" role="group" aria-label="Tipo de cuenta">
             <button
               type="button"
               className={`register-rol__btn ${rol === 'paciente' ? 'active' : ''}`}
+              aria-pressed={rol === 'paciente'}
               onClick={() => setRol('paciente')}
             >
               Paciente
@@ -109,6 +110,7 @@ const handleRegistro = () => {
             <button
               type="button"
               className={`register-rol__btn ${rol === 'medico' ? 'active' : ''}`}
+              aria-pressed={rol === 'medico'}
               onClick={() => setRol('medico')}
             >
               Médico
@@ -177,6 +179,8 @@ const handleRegistro = () => {
             <button
               type="button"
               onClick={() => setShowPassword(v => !v)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPassword}
               style={{
                 position: 'absolute',
                 right: '12px',
@@ -201,9 +205,21 @@ const handleRegistro = () => {
             label={
               <span>
                 Acepto los{' '}
-                <a href="#" className="register-card__link">Términos y Condiciones</a>
+                <button
+                  type="button"
+                  className="register-card__link"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Términos y Condiciones
+                </button>
                 {' '}y la{' '}
-                <a href="#" className="register-card__link">Política de Privacidad</a>
+                <button
+                  type="button"
+                  className="register-card__link"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Política de Privacidad
+                </button>
               </span>
             }
             checked={aceptaTerminos}
@@ -233,9 +249,9 @@ const handleRegistro = () => {
       </div>
 
       <div className="register-footer-badges">
-        <span>🛡 Conexión segura</span>
-        <span>📅 Gestión de turnos online</span>
-        <span>👥 Más de 1.200 profesionales</span>
+        <span><span aria-hidden="true">🛡</span> Conexión segura</span>
+        <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
+        <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>
       </div>
 
     </main>

@@ -453,13 +453,24 @@ html {
 }
 
 .landing-footer-col a,
-.landing-footer-col span {
+.landing-footer-col span,
+.landing-footer-col button {
   color: var(--sm-fg-3);
   text-decoration: none;
   font: var(--sm-body-sm);
 }
 
-.landing-footer-col a:hover {
+.landing-footer-col button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.landing-footer-col a:hover,
+.landing-footer-col button:hover {
   color: var(--sm-red);
 }
 

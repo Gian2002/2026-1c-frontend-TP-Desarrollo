@@ -37,13 +37,14 @@ export default function TablaProximosTurnos({ turnos }) {
 
       <div className="home-tbl-wrap">
         <table className="home-tbl">
+        <caption className="sr-only">Próximos turnos</caption>
         <thead>
           <tr>
-            <th>Fecha y hora</th>
-            <th>Profesional</th>
-            <th>Servicio</th>
-            <th>Estado</th>
-            <th></th>
+            <th scope="col">Fecha y hora</th>
+            <th scope="col">Profesional</th>
+            <th scope="col">Servicio</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span className="sr-only">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
@@ -67,8 +68,13 @@ export default function TablaProximosTurnos({ turnos }) {
                   </Pill>
                 </td>
                 <td>
-                  <Link to="/paciente/turnos" className="home-link">
-                    Ver <Icon name="chevronRight" size={14} />
+                  <Link
+                    to="/paciente/turnos"
+                    className="home-link"
+                    aria-label={`Ver turno con ${turno.medico.nombre}`}
+                  >
+                    <span aria-hidden="true">Ver </span>
+                    <Icon name="chevronRight" size={14} />
                   </Link>
                 </td>
               </tr>

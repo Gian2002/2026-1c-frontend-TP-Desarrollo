@@ -30,13 +30,15 @@ export default function TablaServicios({
     <Card className="tabla-serv">
       <div className="tabla-serv__header">
         <div className="tabla-serv__titulo-grupo">
-          <span className="tabla-serv__titulo-icon"><Activity size={18} /></span>
-          <h2 className="sm-h2">Gestión de servicios</h2>
-          <div className="tabla-serv__tabs">
+          <span className="tabla-serv__titulo-icon"><Activity size={18} aria-hidden="true" /></span>
+          <h2 className="sm-h2" id="gestion-serv-titulo">Gestión de servicios</h2>
+          <div className="tabla-serv__tabs" role="group" aria-label="Filtrar servicios por tipo">
             {TABS.map((tab) => (
               <button
                 key={tab}
+                type="button"
                 className={`tabla-serv__tab${tabActivo === tab ? ' tabla-serv__tab--activo' : ''}`}
+                aria-pressed={tabActivo === tab}
                 onClick={() => onCambiarTab(tab)}
               >
                 {tab}
@@ -50,15 +52,15 @@ export default function TablaServicios({
       </div>
 
       <div className="tabla-serv__wrap">
-        <table className="tabla-serv__tabla">
+        <table className="tabla-serv__tabla" aria-labelledby="gestion-serv-titulo">
           <thead>
             <tr>
-              <th>Servicio</th>
-              <th>Categoría</th>
-              <th>Duración estimada</th>
-              <th>Modalidad o sede</th>
-              <th>Estado</th>
-              <th>Acciones</th>
+              <th scope="col">Servicio</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Duración estimada</th>
+              <th scope="col">Modalidad o sede</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -76,7 +78,7 @@ export default function TablaServicios({
                 </td>
                 <td>
                   <span className="tabla-serv__duracion">
-                    <Clock size={16} className="tabla-serv__reloj" />
+                    <Clock size={16} className="tabla-serv__reloj" aria-hidden="true" />
                     {serv.duracion}
                   </span>
                 </td>
@@ -85,8 +87,8 @@ export default function TablaServicios({
                     {serv.sedes.map((sede, i) => (
                       <span key={i} className="tabla-serv__sede">
                         {sede === 'Teleconsulta'
-                          ? <Monitor size={20} />
-                          : <MapPin size={20} />}
+                          ? <Monitor size={20} aria-hidden="true" />
+                          : <MapPin size={20} aria-hidden="true" />}
                         {sede}
                       </span>
                     ))}
@@ -97,11 +99,21 @@ export default function TablaServicios({
                 </td>
                 <td>
                   <div className="tabla-serv__acciones">
-                    <button className="tabla-serv__btn-edit" onClick={() => onEditar(serv)}>
-                      <Pencil size={14} /> Editar
+                    <button
+                      type="button"
+                      className="tabla-serv__btn-edit"
+                      onClick={() => onEditar(serv)}
+                      aria-label={`Editar servicio ${serv.nombre}`}
+                    >
+                      <Pencil size={14} aria-hidden="true" /> Editar
                     </button>
-                    <button className="tabla-serv__btn-del" onClick={() => onEliminar(serv.id)}>
-                      <Trash2 size={14} /> Eliminar
+                    <button
+                      type="button"
+                      className="tabla-serv__btn-del"
+                      onClick={() => onEliminar(serv.id)}
+                      aria-label={`Eliminar servicio ${serv.nombre}`}
+                    >
+                      <Trash2 size={14} aria-hidden="true" /> Eliminar
                     </button>
                   </div>
                 </td>
