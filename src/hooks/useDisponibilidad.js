@@ -6,20 +6,22 @@ const MEDICO_MOCK = {
   matricula: 'M.N. 145982',
 };
 
+const SEDES_MOCK = ['Sede Centro', 'Sede Palermo', 'Teleconsulta'];
+
 const DISPONIBILIDAD_INICIAL = [
-  { id: 1, dia: 'Lunes',     horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Dermatología' },
-  { id: 2, dia: 'Martes',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Clínica médica' },
-  { id: 3, dia: 'Miércoles', horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Consulta dermatológica' },
-  { id: 4, dia: 'Jueves',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Dermatología' },
-  { id: 5, dia: 'Sábado',    horario: '09:00 a 12:00', sede: 'Teleconsulta',  modalidad: 'Virtual',    servicio: 'Seguimiento' },
+  { id: '1', dia: 'Lunes',     horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Dermatología' },
+  { id: '2', dia: 'Martes',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Clínica médica' },
+  { id: '3', dia: 'Miércoles', horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Consulta dermatológica' },
+  { id: '4', dia: 'Jueves',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Dermatología' },
+  { id: '5', dia: 'Sábado',    horario: '09:00 a 12:00', sede: 'Teleconsulta',  modalidad: 'Virtual',    servicio: 'Seguimiento' },
 ];
 
 const SERVICIOS_INICIAL = [
-  { id: 1, nombre: 'Dermatología',           categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
-  { id: 2, nombre: 'Clínica médica',         categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
-  { id: 3, nombre: 'Control dermatológico',  categoria: 'Práctica',     duracion: '45 min', sedes: ['Sede Centro'],                estado: 'Activo' },
-  { id: 4, nombre: 'Consulta dermatológica', categoria: 'Práctica',     duracion: '60 min', sedes: ['Sede Centro'],                estado: 'Activo' },
-  { id: 5, nombre: 'Seguimiento',            categoria: 'Práctica',     duracion: '20 min', sedes: ['Teleconsulta'],               estado: 'Activo' },
+  { id: '1', nombre: 'Dermatología',           categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
+  { id: '2', nombre: 'Clínica médica',         categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
+  { id: '3', nombre: 'Control dermatológico',  categoria: 'Práctica',     duracion: '45 min', sedes: ['Sede Centro'],                estado: 'Activo' },
+  { id: '4', nombre: 'Consulta dermatológica', categoria: 'Práctica',     duracion: '60 min', sedes: ['Sede Centro'],                estado: 'Activo' },
+  { id: '5', nombre: 'Seguimiento',            categoria: 'Práctica',     duracion: '20 min', sedes: ['Teleconsulta'],               estado: 'Activo' },
 ];
 
 const CATEGORIA_TAB_MAP = {
@@ -47,8 +49,30 @@ export default function useDisponibilidad() {
   const eliminarDisponibilidad = (id) =>
     setDisponibilidad((prev) => prev.filter((d) => d.id !== id));
 
+  const agregarDisponibilidad = (nueva) =>
+    setDisponibilidad((prev) => [
+      ...prev,
+      { ...nueva, id: String(Date.now()) },
+    ]);
+
+  const agregarServicio = (nuevo) =>
+    setServicios((prev) => [
+      ...prev,
+      { ...nuevo, id: String(Date.now()) },
+    ]);
+
+  const editarServicio = (id, cambios) =>
+    setServicios((prev) =>
+      prev.map((s) => s.id === id ? { ...s, ...cambios } : s)
+    );
+
   const eliminarServicio = (id) =>
     setServicios((prev) => prev.filter((s) => s.id !== id));
+
+  const editarDisponibilidad = (id, cambios) =>
+    setDisponibilidad((prev) =>
+      prev.map((d) => d.id === id ? { ...d, ...cambios } : d)
+    );
 
   const stats = useMemo(() => {
     const sedesUnicas = new Set(disponibilidad.map((d) => d.sede));
@@ -59,6 +83,13 @@ export default function useDisponibilidad() {
     };
   }, [disponibilidad, servicios]);
 
+  const sedesDisponibles = SEDES_MOCK;
+
+  const serviciosNombres = useMemo(
+    () => servicios.map((s) => s.nombre),
+    [servicios]
+  );
+
   return {
     medico: MEDICO_MOCK,
     disponibilidadFiltrada,
@@ -68,7 +99,13 @@ export default function useDisponibilidad() {
     tabServicios,
     setTabServicios,
     eliminarDisponibilidad,
+    agregarDisponibilidad,
+    editarDisponibilidad,
     eliminarServicio,
+    agregarServicio,
+    editarServicio,
     stats,
+    sedesDisponibles,
+    serviciosNombres,
   };
 }

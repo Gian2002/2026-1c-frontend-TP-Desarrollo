@@ -10,7 +10,6 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--sm-space-5) var(--sm-space-5);
-  cursor: pointer;
   transition: background 0.15s;
   position: relative;
 }

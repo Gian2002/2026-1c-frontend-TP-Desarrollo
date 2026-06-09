@@ -6,6 +6,11 @@ import Button from '../button/Button';
 
 import './GestionServiciosCard.css';
 
+const ESTADO_VARIANT = {
+  Activo:   'success',
+  Inactivo: 'neutral',
+};
+
 const TABS = ['Todos', 'Especialidades', 'Prácticas'];
 
 const CATEGORIA_VARIANT = {
@@ -71,7 +76,7 @@ export default function TablaServicios({
                 </td>
                 <td>
                   <span className="tabla-serv__duracion">
-                    <Clock size={20} className="tabla-serv__reloj" />
+                    <Clock size={16} className="tabla-serv__reloj" />
                     {serv.duracion}
                   </span>
                 </td>
@@ -88,15 +93,15 @@ export default function TablaServicios({
                   </div>
                 </td>
                 <td>
-                  <Pill variant="success">{serv.estado}</Pill>
+                  <Pill variant={ESTADO_VARIANT[serv.estado] || 'neutral'}>{serv.estado}</Pill>
                 </td>
                 <td>
                   <div className="tabla-serv__acciones">
                     <button className="tabla-serv__btn-edit" onClick={() => onEditar(serv)}>
-                      <Pencil size={20} /> Editar
+                      <Pencil size={14} /> Editar
                     </button>
                     <button className="tabla-serv__btn-del" onClick={() => onEliminar(serv.id)}>
-                      <Trash2 size={20} /> Eliminar
+                      <Trash2 size={14} /> Eliminar
                     </button>
                   </div>
                 </td>
