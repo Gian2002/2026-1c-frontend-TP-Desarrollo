@@ -1,4 +1,4 @@
-import { Mail, Phone, ShieldCheck, Star, Monitor } from 'lucide-react';
+import { Mail, ShieldCheck, Monitor } from 'lucide-react';
 
 import './PerfilCard.css';
 
@@ -27,7 +27,6 @@ export default function PerfilCard({ medico, onGestionarDisponibilidad }) {
           </p>
           <div className="home-medico__perfil-meta">
             <span><ShieldCheck size={15} /> {medico.matricula}</span>
-            <span><Star size={15} /> {medico.experiencia}</span>
             <span><Monitor size={15} /> {medico.modalidad}</span>
           </div>
           <div className="home-medico__perfil-badge">
@@ -38,7 +37,6 @@ export default function PerfilCard({ medico, onGestionarDisponibilidad }) {
 
       <div className="home-medico__perfil-datos">
         <p><Mail size={15} /> {medico.email}</p>
-        <p><Phone size={15} /> {medico.telefono}</p>
       </div>
 
       <Button

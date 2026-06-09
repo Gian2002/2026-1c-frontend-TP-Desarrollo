@@ -14,7 +14,6 @@ export const providerNav = [
   { id: 'turnos',         label: 'Mis turnos',      icon: 'calendarCheck', to: '/medico/turnos' },
   { id: 'disponibilidad', label: 'Disponibilidad y servicios',  icon: 'calendar',      to: '/medico/disponibilidad' },
   { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/medico/notificaciones' },
-  { id: 'perfil',         label: 'Mi perfil',       icon: 'stethoscope',   to: '/medico/perfil' },
 ];
 
 export const demoPatientUser = {

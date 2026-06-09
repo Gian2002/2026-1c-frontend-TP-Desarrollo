@@ -42,7 +42,7 @@ export default function CoberturaCard({
 
       <Button
         variant="secondary"
-        iconLeft="user"
+        iconLeft="pencil"
         className="home-cov__edit"
         onClick={handleClick}
       >

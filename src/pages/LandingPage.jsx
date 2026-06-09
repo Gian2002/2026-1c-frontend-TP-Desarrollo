@@ -130,11 +130,11 @@ export default function LandingPage() {
           </div>
 
           <div className="landing-join-actions">
-            <LandingActionLink variant="primary" iconLeft="plusCircle">
+            <LandingActionLink to="/registro" variant="primary" iconLeft="plusCircle">
               Registrarse
             </LandingActionLink>
 
-            <LandingActionLink variant="secondary" iconLeft="user">
+            <LandingActionLink to="/login" variant="secondary" iconLeft="user">
               Ya tengo cuenta
             </LandingActionLink>
           </div>

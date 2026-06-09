@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { TURNOS_MOCK } from '../mocks/turnosMock';
 import { COBERTURA_MOCK } from '../mocks/coberturaMock';
@@ -35,8 +35,15 @@ function adaptarNotificacion(n) {
 // Dashboard del paciente: próximo turno + cobertura + próximos turnos + notificaciones.
 // Próximo turno y próximos turnos se derivan de TURNOS_MOCK (no se duplican datos).
 export default function useHomeDashboard() {
+  const [turnos, setTurnos] = useState(TURNOS_MOCK);
+
+  const turnosActivos = useMemo(
+    () => turnos.filter((turno) => turno.estado !== 'Cancelado'),
+    [turnos]
+  );
+
   const proximoTurno = useMemo(() => {
-    const turno = TURNOS_MOCK[0];
+    const turno = turnosActivos[0];
     if (!turno) return null;
 
     return {
@@ -44,11 +51,11 @@ export default function useHomeDashboard() {
       // Etiqueta de cobertura para la tarjeta de próximo turno (maquetado).
       coberturaLabel: 'Cubierto por tu plan',
     };
-  }, []);
+  }, [turnosActivos]);
 
   const proximosTurnos = useMemo(
-    () => TURNOS_MOCK.slice(1, 1 + PROXIMOS_EN_TABLA),
-    []
+    () => turnosActivos.slice(1, 1 + PROXIMOS_EN_TABLA),
+    [turnosActivos]
   );
 
   const notificaciones = useMemo(
@@ -59,6 +66,14 @@ export default function useHomeDashboard() {
     []
   );
 
+  const cancelarTurno = (turnoId) => {
+    setTurnos((prev) =>
+      prev.map((turno) =>
+        turno.id === turnoId ? { ...turno, estado: 'Cancelado' } : turno
+      )
+    );
+  };
+
   return {
     cargando: false,
     error: null,
@@ -66,5 +81,6 @@ export default function useHomeDashboard() {
     cobertura: COBERTURA_MOCK,
     proximosTurnos,
     notificaciones,
+    cancelarTurno,
   };
 }
