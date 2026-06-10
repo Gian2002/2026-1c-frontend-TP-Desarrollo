@@ -1,6 +1,6 @@
 import Card from '../card/Card';
 import IconCircle from '../icon-circle/IconCircle';
-import './infoCard.css';
+import './InfoCard.css';
 
 export default function InfoCard({
   icon,

@@ -14,6 +14,8 @@
   --sm-red-press:    #8C0000;  /* pressed */
   --sm-red-tint:     #FBE9EC;  /* pink-red icon circles, soft fills */
   --sm-red-tint-2:   #FDF2F4;  /* faintest red wash */
+  --sm-auth-bg:      #9B1C1C;  /* deep-red backdrop for login/register pages */
+  --sm-auth-fg-muted: rgba(255, 255, 255, 0.85); /* footer badges over auth bg */
 
   /* ---- Neutrals (foreground) ------------------------------- */
   --sm-fg-1: #111827;  /* headings, primary text */

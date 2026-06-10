@@ -1,5 +1,5 @@
-import PageHeader from '../components/page-header/PageHeader';
-import Card from '../components/card/Card';
+import PageHeader from '../page-header/PageHeader';
+import Card from '../card/Card';
 
 export default function Placeholder({ title, subtitle, note, children }) {
   return (

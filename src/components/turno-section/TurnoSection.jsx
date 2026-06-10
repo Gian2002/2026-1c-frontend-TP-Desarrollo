@@ -1,8 +1,8 @@
 import Card from '../card/Card';
 import Icon from '../icon/Icon';
-import TurnoCard from '../turno-card/turnoCard';
+import TurnoCard from '../turno-card/TurnoCard';
 
-import './turnoSection.css';
+import './TurnoSection.css';
 
 export default function TurnosSection({
   title,

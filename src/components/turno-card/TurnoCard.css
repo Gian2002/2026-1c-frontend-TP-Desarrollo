@@ -182,20 +182,3 @@
   font-size: 14px;
   font-weight: 800;
 }
-
-/* Estilos para el enlace del nombre del paciente */
-.turno-card__nombre-link {
-  text-decoration: none;
-  display: inline-block;
-  margin-bottom: 5px; /* Reemplaza el margin-bottom del h3 */
-}
-
-.turno-card__nombre-link h3 {
-  margin: 0; /* Reseteamos el margen porque se lo dimos al Link */
-  transition: color 0.15s ease;
-}
-
-.turno-card__nombre-link:hover h3 {
-  color: var(--sm-red);
-  text-decoration: underline;
-}

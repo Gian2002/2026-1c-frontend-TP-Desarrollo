@@ -1,69 +1,8 @@
-/* emoji del saludo, a mayor tamaño que el título */
-.home-wave {
-  font-size: 34px;
-  line-height: 1;
-}
-
-/* título de sección reutilizado por las tarjetas */
-.home-sec-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: var(--sm-h3);
-  color: var(--sm-fg-1);
-}
-
-/* link "ver todos / ver" reutilizado por tabla y notificaciones */
-.home-link {
-  font-size: 13.5px;
-  color: var(--sm-red);
-  font-weight: 600;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.home-link:hover {
-  color: var(--sm-red-hover);
-}
-
-/* fila próximo turno / cobertura */
-.home-grid2 {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-/* grilla de accesos rápidos */
-.home-quick {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-/* tarjeta con cabecera (tabla y notificaciones) */
-.home-tcard {
-  padding: 20px 24px;
-  margin-bottom: 20px;
-}
-
-.home-tcard__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-/* lista de notificaciones */
-.home-notif {
-  display: flex;
-  flex-direction: column;
-}
 /* ========================= */
 /* Mi perfil */
+/* Nota: las clases .home-* (grid2, sec-title, etc.) se definen en Home.css
+   (con sus media queries). No las redefinas acá: duplicarlas sin media pisa
+   las reglas responsive de Home y rompe el dashboard en mobile. */
 /* ========================= */
 
 .perfil-grid {
@@ -77,17 +16,12 @@
   height: 100%;
 }
 
-/* Card de datos del paciente más grande y mejor centrada */
+/* Card de datos del paciente más grande.
+   No forzar display:flex acá: PacienteCard usa su propio grid responsive
+   (360px 1fr 360px → 1fr en mobile) y pisarlo con flex le rompe el colapso. */
 .perfil-grid > .sm-card:first-child {
   min-height: 210px;
   padding: 28px 32px;
-  display: flex;
-  align-items: center;
-}
-
-/* Si PacienteCard tiene una estructura interna, la estiramos */
-.perfil-grid > .sm-card:first-child > * {
-  width: 100%;
 }
 
 /* Card de cobertura solo en Mi perfil */

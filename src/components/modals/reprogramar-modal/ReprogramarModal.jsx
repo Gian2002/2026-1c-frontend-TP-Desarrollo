@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import Modal from '../modal/Modal';
-import Button from '../button/Button';
+import Button from '../../button/Button';
 
-import './reprogramarModal.css';
+import './ReprogramarModal.css';
 
 const DISPONIBILIDADES = [
   '05/06/2026 - 10:00',

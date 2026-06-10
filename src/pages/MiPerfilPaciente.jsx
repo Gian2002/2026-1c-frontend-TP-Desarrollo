@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import PageHeader from '../components/page-header/PageHeader';
-import PacienteCard from '../components/paciente-card/pacienteCard';
+import PacienteCard from '../components/paciente-card/PacienteCard';
 import CoberturaCard from '../components/home/CoberturaCard';
 import PanelTurnos from '../components/panel-turnos/PanelTurnos';
 import Card from '../components/card/Card';
-import CambiarCoberturaModal from '../components/cambiar-cobertura-modal/CambiarCoberturaModal';
+import CambiarCoberturaModal from '../components/modals/cambiar-cobertura-modal/CambiarCoberturaModal';
 
 import usePacienteDetalle from '../hooks/usePacienteDetalle';
 import useHistorialTurnos from '../hooks/useHistorialTurnos';

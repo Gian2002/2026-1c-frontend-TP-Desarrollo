@@ -6,7 +6,6 @@ import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
 import '../styles/pages/LoginPage.css';
-import sweetMedicalMark from '../assets/logos/sweet-medical-mark.svg';
 import Icon from '../components/icon/Icon';
 
 export default function LoginPage() {
@@ -72,6 +71,8 @@ const handleLogin = () => {
   <button
     type="button"
     onClick={() => setShowPassword(v => !v)}
+    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+    aria-pressed={showPassword}
     style={{
       position: 'absolute',
       right: '12px',
@@ -84,7 +85,7 @@ const handleLogin = () => {
       color: '#9CA3AF'
     }}
   >
-    <Icon name={showPassword ? 'x' : 'eye'} size={16} />
+    <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
   </button>
 </div>
 
@@ -98,7 +99,7 @@ const handleLogin = () => {
               checked={recordarme}
               onChange={e => setRecordarme(e.target.checked)}
             />
-            <a href="#" className="login-card__forgot">¿Olvidaste tu contraseña?</a>
+            <button type="button" className="login-card__forgot">¿Olvidaste tu contraseña?</button>
           </div>
 
             <Button variant="primary"
@@ -108,7 +109,7 @@ const handleLogin = () => {
             {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </Button>
 
-          <div className="login-card__divider">
+          <div className="sm-divider-line">
             <span>o continuá con</span>
           </div>
 
@@ -120,10 +121,10 @@ const handleLogin = () => {
         </div>
       </div>
 
-      <div className="login-footer-badges">
-        <span>🛡 Conexión segura</span>
-        <span>📅 Gestión de turnos online</span>
-        <span>👥 Más de 1.200 profesionales</span>
+      <div className="sm-footer-badges">
+        <span><span aria-hidden="true">🛡</span> Conexión segura</span>
+        <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
+        <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>
       </div>
 
     </main>

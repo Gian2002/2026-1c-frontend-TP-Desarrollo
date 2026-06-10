@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import Modal from '../modal/Modal';
-import Select from '../form/Select';
-import Button from '../button/Button';
-import Pill from '../pill/Pill';
+import Select from '../../form/Select';
+import Button from '../../button/Button';
+import Pill from '../../pill/Pill';
 
-import useObrasSociales from '../../hooks/useObrasSociales';
+import useObrasSociales from '../../../hooks/useObrasSociales';
 
 import './CambiarCoberturaModal.css';
 

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 
 import PageHeader from '../components/page-header/PageHeader';
 import Card from '../components/card/Card';
-import TurnosSection from '../components/turno-section/turnoSection';
-import BarraFiltrosTurnos from '../components/barra-filtros-turnos/barraFiltroTurnos';
+import TurnosSection from '../components/turno-section/TurnoSection';
+import BarraFiltrosTurnos from '../components/barra-filtros-turnos/BarraFiltroTurnos';
 import ToastMessage from '../components/toast-message/ToastMessage';
+import PaginacionTurnos from '../components/paginacion-turnos/PaginacionTurnos';
 
 import useMisTurnos from '../hooks/useMisTurnos';
 import usePaginacion from '../hooks/usePaginacion';
@@ -165,37 +166,6 @@ export default function MisTurnos({ variant = 'paciente' }) {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-function PaginacionTurnos({
-  paginaActual,
-  totalPaginas,
-  onAnterior,
-  onSiguiente,
-}) {
-  return (
-    <div className="turnos-pagination">
-      <button
-        type="button"
-        onClick={onAnterior}
-        disabled={paginaActual === 1}
-      >
-        Anterior
-      </button>
-
-      <span>
-        Página {paginaActual} de {totalPaginas}
-      </span>
-
-      <button
-        type="button"
-        onClick={onSiguiente}
-        disabled={paginaActual === totalPaginas}
-      >
-        Siguiente
-      </button>
     </div>
   );
 }

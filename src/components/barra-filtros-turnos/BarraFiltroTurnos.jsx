@@ -3,7 +3,7 @@ import SearchInput from '../form/SearchInput';
 import Select from '../form/Select';
 import Input from '../form/Input';
 
-import './barraFiltroTurnos.css';
+import './BarraFiltroTurnos.css';
 
 export default function BarraFiltrosTurnos({
   esMedico = false,

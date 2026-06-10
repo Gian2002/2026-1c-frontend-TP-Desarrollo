@@ -105,7 +105,7 @@ html {
       rgba(234, 234, 234, 0) 62%
     ),
 
-    url('../assets/medica.png') 82% center / auto 100% no-repeat,
+    url('../../assets/medica.png') 82% center / auto 100% no-repeat,
     #D2D0CC;
 }
 
@@ -453,13 +453,24 @@ html {
 }
 
 .landing-footer-col a,
-.landing-footer-col span {
+.landing-footer-col span,
+.landing-footer-col button {
   color: var(--sm-fg-3);
   text-decoration: none;
   font: var(--sm-body-sm);
 }
 
-.landing-footer-col a:hover {
+.landing-footer-col button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.landing-footer-col a:hover,
+.landing-footer-col button:hover {
   color: var(--sm-red);
 }
 
@@ -534,7 +545,7 @@ html {
         rgba(234, 234, 234, 0.55)
       ),
 
-      url('../assets/medica.png') center center / cover no-repeat,
+      url('../../assets/medica.png') center center / cover no-repeat,
       #D2D0CC;
   }
 

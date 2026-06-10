@@ -5,8 +5,8 @@ import PageHeader from '../components/page-header/PageHeader';
 import Button from '../components/button/Button';
 import Card from '../components/card/Card';
 import Icon from '../components/icon/Icon';
-import ConfirmModal from '../components/confirm-modal/confirmModal';
-import ReprogramarModal from '../components/reprogramar-modal/ReprogramarModal';
+import ConfirmModal from '../components/modals/confirm-modal/ConfirmModal';
+import ReprogramarModal from '../components/modals/reprogramar-modal/ReprogramarModal';
 import useConfirmModal from '../hooks/useConfirmModal';
 
 import ProximoTurnoCard from '../components/home/ProximoTurnoCard';
@@ -17,7 +17,7 @@ import NotificacionItem from '../components/home/NotificacionItem';
 
 import useHomeDashboard from '../hooks/useHomeDashboard';
 
-import '../styles/pages/Home.css';
+import '../styles/pages/HomePaciente.css';
 
 const QUICK_ACTIONS = [
   {
@@ -51,7 +51,7 @@ const QUICK_ACTIONS = [
   },
 ];
 
-export default function Home() {
+export default function HomePaciente() {
   const navigate = useNavigate();
   const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
   const cancelModal = useConfirmModal();
@@ -70,7 +70,7 @@ export default function Home() {
       <PageHeader
         title={
           <>
-            Hola, Juan <span className="home-wave">👋</span>
+            Hola, Juan <span className="home-wave" aria-hidden="true">👋</span>
           </>
         }
         subtitle="Gestioná tus turnos, revisá tu cobertura y encontrá profesionales disponibles."

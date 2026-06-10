@@ -22,22 +22,24 @@ export default function Notificaciones({ variant = 'paciente' }) {
       />
 
       <div className="notificaciones-container">
-        <div className="notificaciones-tabs">
+        <div className="notificaciones-tabs" role="group" aria-label="Filtrar notificaciones">
           <Button
             variant={vistaActual === 'nuevas' ? 'primary' : 'ghost'}
+            aria-pressed={vistaActual === 'nuevas'}
             onClick={() => setVistaActual('nuevas')}
           >
             Nuevas
           </Button>
           <Button
             variant={vistaActual === 'leidas' ? 'primary' : 'ghost'}
+            aria-pressed={vistaActual === 'leidas'}
             onClick={() => setVistaActual('leidas')}
           >
             Leídas
           </Button>
         </div>
 
-        <div className="notificaciones-list">
+        <div className="notificaciones-list" aria-live="polite">
           {cargando ? (
             <Card className="notificaciones-feedback">
               Cargando notificaciones...

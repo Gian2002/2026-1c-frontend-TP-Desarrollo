@@ -1,4 +1,4 @@
-import './toastMessage.css';
+import './ToastMessage.css';
 
 export default function ToastMessage({
   message,

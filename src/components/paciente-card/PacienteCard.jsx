@@ -1,6 +1,6 @@
 import Card from '../card/Card';
 import Icon from '../icon/Icon';
-import './pacienteCard.css';
+import './PacienteCard.css';
 
 export default function PacienteCard({
   nombre,

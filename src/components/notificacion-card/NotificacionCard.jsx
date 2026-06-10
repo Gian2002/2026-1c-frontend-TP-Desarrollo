@@ -2,7 +2,7 @@ import Card from '../card/Card';
 import Icon from '../icon/Icon';
 import Button from '../button/Button';
 
-import './notificacionCard.css';
+import './NotificacionCard.css';
 
 export default function NotificacionCard({ notificacion, onMarcarLeida }) {
   const { id, remitente, mensaje, leida, fecha } = notificacion;

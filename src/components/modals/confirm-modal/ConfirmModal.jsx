@@ -1,7 +1,7 @@
 import Modal from '../modal/Modal';
-import Button from '../button/Button';
+import Button from '../../button/Button';
 
-import './confirmModal.css';
+import './ConfirmModal.css';
 
 export default function ConfirmModal({
   open,

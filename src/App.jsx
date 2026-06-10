@@ -9,7 +9,7 @@ import {
 } from './config/nav';
 
 import LandingPage from './pages/LandingPage';
-import Home from './pages/Home';
+import HomePaciente from './pages/HomePaciente';
 import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
 import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
@@ -44,7 +44,7 @@ export default function App() {
           />
         }
       >
-        <Route path="home" element={<Home />} />
+        <Route path="home" element={<HomePaciente />} />
         <Route path="buscar" element={<BuscarTurnosAsistente />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
         <Route path="notificaciones" element={<Notificaciones variant="paciente" />} />
@@ -65,7 +65,7 @@ export default function App() {
       >
         <Route path="home" element={<HomeMedico />} />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
-        <Route path="/medico/disponibilidad" element={<DisponibilidadYServicios />} />
+        <Route path="disponibilidad" element={<DisponibilidadYServicios />} />
         <Route path="pacientes/:id" element={<DetallePaciente />} />
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
       </Route>

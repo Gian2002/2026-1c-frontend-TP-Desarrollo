@@ -5,6 +5,15 @@ body{font-family:var(--sm-font);color:var(--sm-fg-2);background:var(--sm-bg-app)
 button{font-family:inherit;cursor:pointer}
 a{color:inherit}
 
+/* ---------- Accesibilidad ---------- */
+/* Foco visible y consistente para navegación por teclado */
+:focus-visible{outline:2px solid var(--sm-red);outline-offset:2px;border-radius:var(--sm-radius-sm)}
+/* Contenido solo para lectores de pantalla */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Enlace para saltar al contenido principal */
+.sm-skip-link{position:absolute;left:8px;top:-48px;z-index:100;background:var(--sm-red);color:#fff;padding:10px 16px;border-radius:var(--sm-radius-sm);font-weight:600;font-size:14px;text-decoration:none;transition:top .15s}
+.sm-skip-link:focus{top:8px}
+
 /* ---------- App shell ---------- */
 .sm-app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
 .sm-side{background:#fff;border-right:1px solid var(--sm-border);display:flex;flex-direction:column;padding:18px 16px;position:sticky;top:0;height:100vh}
@@ -68,6 +77,15 @@ a{color:inherit}
 .sm-pill-blue{background:var(--sm-tag-blue-bg);color:var(--sm-tag-blue-fg)}
 .sm-icirc{width:44px;height:44px;border-radius:50%;background:var(--sm-red-tint);color:var(--sm-red);display:flex;align-items:center;justify-content:center;flex:none}
 .sm-divider{height:1px;background:var(--sm-border);border:0;margin:0}
+/* "o" separator line with rules on each side (login / register cards) */
+.sm-divider-line{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sm-divider-line::before,.sm-divider-line::after{content:'';flex:1;height:1px;background:var(--sm-border)}
+.sm-divider-line span{font-size:13px;color:var(--sm-fg-4)}
+/* footer badges row over the deep-red auth backdrop (login / register) */
+.sm-footer-badges{display:flex;width:100%;padding:20px 30px 8px}
+.sm-footer-badges span{flex:1;text-align:center;color:var(--sm-auth-fg-muted);font-size:13px;font-family:var(--sm-font)}
+.sm-footer-badges span:first-child{text-align:left}
+.sm-footer-badges span:last-child{text-align:right}
 .sm-avatar{border-radius:50%;overflow:hidden;background:var(--sm-red-tint);flex:none}
 .sm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .sm-side-lock {
@@ -91,4 +109,34 @@ a{color:inherit}
   font-weight: 600;
   line-height: 1.25;
   margin-left: 2px;
+}
+
+/* ---------- Responsive shell: sidebar como drawer en mobile ---------- */
+.sm-side{overflow-y:auto}
+.sm-top__left{display:flex;align-items:center;gap:12px;min-width:0}
+.sm-top__menu{display:none;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--sm-fg-1);border-radius:var(--sm-radius-sm);cursor:pointer;flex:none}
+.sm-top__menu:hover{background:var(--sm-bg-subtle)}
+.sm-side__close{display:none;align-self:flex-end;border:0;background:transparent;color:var(--sm-fg-3);cursor:pointer;padding:4px;margin-bottom:-8px;border-radius:var(--sm-radius-sm)}
+.sm-side__close:hover{background:var(--sm-bg-subtle);color:var(--sm-fg-1)}
+.sm-side-scrim{display:none}
+
+@media (max-width: 900px){
+  .sm-app{grid-template-columns:1fr}
+  .sm-side{position:fixed;top:0;left:0;height:100dvh;width:min(284px,84vw);z-index:60;transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--sm-shadow-lg)}
+  .sm-side.is-open{transform:translateX(0)}
+  .sm-side-scrim{display:block;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:55}
+  .sm-side__close{display:flex}
+  .sm-top__menu{display:flex}
+  .sm-top{padding:0 16px;gap:12px}
+  .sm-top .wm{font-size:18px}
+  .sm-top__logout{padding:11px 8px}
+  .sm-top__logout-label{display:none}
+  .sm-content{padding:20px 16px}
+  .sm-page-title{font-size:30px}
+}
+
+/* En pantallas muy chicas, el wordmark del topbar se oculta (el logo está en el drawer)
+   para que no se superponga con la campana de notificaciones. */
+@media (max-width: 420px){
+  .sm-top .wm{display:none}
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import Modal  from '../modal/Modal';
-import Button from '../button/Button';
+import Button from '../../button/Button';
 
 import './AgregarDisponibilidadModal.css';
 

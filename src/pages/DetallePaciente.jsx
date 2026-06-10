@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-import Placeholder from './Placeholder';
-import PacienteCard from '../components/paciente-card/pacienteCard';
+import Placeholder from '../components/placeholder/Placeholder';
+import PacienteCard from '../components/paciente-card/PacienteCard';
 import PanelTurnos from '../components/panel-turnos/PanelTurnos';
 
 import usePacienteDetalle from '../hooks/usePacienteDetalle';
@@ -119,6 +119,30 @@ export default function DetallePaciente() {
                 plan={paciente.plan}
               />
             </div>
+
+            {pacienteStats.length > 0 && (
+              <div className="detalle-paciente-stats">
+                {pacienteStats.map((stat) => (
+                  <div
+                    key={stat.id}
+                    className={`detalle-stat-card${
+                      stat.variant ? ` detalle-stat-card--${stat.variant}` : ''
+                    }`}
+                  >
+                    <img
+                      className="detalle-stat-card__icon"
+                      src={stat.icon}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div className="detalle-stat-card__body">
+                      <span className="detalle-stat-card__value">{stat.value}</span>
+                      <span className="detalle-stat-card__label">{stat.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <PanelTurnos
               titulo="Historial de turnos"

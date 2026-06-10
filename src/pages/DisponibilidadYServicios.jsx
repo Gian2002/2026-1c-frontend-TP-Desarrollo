@@ -6,8 +6,8 @@ import ResumenMedicoCard          from '../components/disponibilidad/ResumenMedi
 import EstadisticasCard           from '../components/disponibilidad/EstadisticasCard';
 import DisponibilidadMedicaCard   from '../components/disponibilidad/DisponibilidadMedicaCard';
 import GestionServiciosCard       from '../components/disponibilidad/GestionServiciosCard';
-import AgregarDisponibilidadModal from '../components/agregar-disponibilidad-modal/AgregarDisponibilidadModal';
-import AgregarServicioModal       from '../components/agregar-servicio-modal/AgregarServicioModal';
+import AgregarDisponibilidadModal from '../components/modals/agregar-disponibilidad-modal/AgregarDisponibilidadModal';
+import AgregarServicioModal       from '../components/modals/agregar-servicio-modal/AgregarServicioModal';
 
 import useDisponibilidad from '../hooks/useDisponibilidad';
 

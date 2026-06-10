@@ -10,8 +10,10 @@ export default function usePaginacion(items = [], itemsPorPagina = 7, dependenci
     return items.slice(inicio, inicio + itemsPorPagina);
   }, [items, paginaActual, itemsPorPagina]);
 
+  // dependenciasReset es un array dinámico provisto por quien usa el hook.
   useEffect(() => {
     setPaginaActual(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, dependenciasReset);
 
   useEffect(() => {

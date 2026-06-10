@@ -5,7 +5,7 @@ import Card from '../components/card/Card';
 import Button from '../components/button/Button';
 import Select from '../components/form/Select';
 import Icon from '../components/icon/Icon';
-import Modal from '../components/modal/Modal';
+import Modal from '../components/modals/modal/Modal';
 
 import SelectorPaciente from '../components/busqueda/SelectorPaciente';
 import AsistenteBusqueda, { SELECCION_INICIAL } from '../components/busqueda/AsistenteBusqueda';

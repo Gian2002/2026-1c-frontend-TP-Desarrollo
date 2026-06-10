@@ -10,7 +10,7 @@ import LandingStatItem from '../components/landing/LandingStatItem';
 
 import sweetMedicalWordmark from '../assets/logos/sweet-medical-wordmark.png';
 
-import '../styles/LandingPage.css';
+import '../styles/pages/LandingPage.css';
 
 const coverageItems = [
   {
@@ -196,9 +196,9 @@ export default function LandingPage() {
 
           <div className="landing-footer-col">
             <h4>Legal</h4>
-            <a href="#">Términos y condiciones</a>
-            <a href="#">Política de privacidad</a>
-            <a href="#">Seguridad de datos</a>
+            <button type="button">Términos y condiciones</button>
+            <button type="button">Política de privacidad</button>
+            <button type="button">Seguridad de datos</button>
           </div>
         </div>
 

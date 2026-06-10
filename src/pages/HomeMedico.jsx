@@ -8,7 +8,7 @@ import ResumenCards            from '../components/home-medico/ResumenCards';
 import AgendaSemanalCard       from '../components/home-medico/AgendaSemanalCard';
 import ProximosTurnosMedicoCard from '../components/home-medico/ProximosTurnosMedicoCard';
 
-import useHomeMedico from '../hooks/useHomemedico';
+import useHomeMedico from '../hooks/useHomeMedico';
 
 import '../styles/pages/HomeMedico.css';
 

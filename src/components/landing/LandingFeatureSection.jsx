@@ -1,4 +1,4 @@
-import InfoCard from '../info-card/infoCard';
+import InfoCard from '../info-card/InfoCard';
 
 export default function LandingFeatureSection({
   id,

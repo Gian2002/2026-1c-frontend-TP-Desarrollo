@@ -1,4 +1,4 @@
-import Modal from '../modal/Modal';
+import Modal from '../modals/modal/Modal';
 import Button from '../button/Button';
 import Icon from '../icon/Icon';
 
