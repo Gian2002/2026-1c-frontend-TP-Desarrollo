@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import Button from '../button/Button';
 import Icon from '../icon/Icon';
-import Modal from '../modal/Modal';
+import Modal from '../modals/modal/Modal';
 import ResumenReserva from './ResumenReserva';
 
 import { formatearCosto, formatearFechaHora } from '../../utils/formato';

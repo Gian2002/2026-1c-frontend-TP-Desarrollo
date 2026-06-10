@@ -77,6 +77,15 @@ a{color:inherit}
 .sm-pill-blue{background:var(--sm-tag-blue-bg);color:var(--sm-tag-blue-fg)}
 .sm-icirc{width:44px;height:44px;border-radius:50%;background:var(--sm-red-tint);color:var(--sm-red);display:flex;align-items:center;justify-content:center;flex:none}
 .sm-divider{height:1px;background:var(--sm-border);border:0;margin:0}
+/* "o" separator line with rules on each side (login / register cards) */
+.sm-divider-line{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sm-divider-line::before,.sm-divider-line::after{content:'';flex:1;height:1px;background:var(--sm-border)}
+.sm-divider-line span{font-size:13px;color:var(--sm-fg-4)}
+/* footer badges row over the deep-red auth backdrop (login / register) */
+.sm-footer-badges{display:flex;width:100%;padding:20px 30px 8px}
+.sm-footer-badges span{flex:1;text-align:center;color:var(--sm-auth-fg-muted);font-size:13px;font-family:var(--sm-font)}
+.sm-footer-badges span:first-child{text-align:left}
+.sm-footer-badges span:last-child{text-align:right}
 .sm-avatar{border-radius:50%;overflow:hidden;background:var(--sm-red-tint);flex:none}
 .sm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .sm-side-lock {

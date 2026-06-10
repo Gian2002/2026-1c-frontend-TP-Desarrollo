@@ -1,6 +1,6 @@
 .login-page {
   min-height: 100vh;
-  background: #9B1C1C;
+  background: var(--sm-auth-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -102,26 +102,6 @@
   justify-content: center;
 }
 
-.login-card__divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.login-card__divider::before,
-.login-card__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--sm-border);
-}
-
-.login-card__divider span {
-  font-size: 13px;
-  color: var(--sm-fg-4);
-}
-
 .login-card__register-link {
   display: block;
   text-decoration: none;
@@ -132,34 +112,12 @@
   justify-content: center;
 }
 
-.login-footer-badges {
-  display: flex;
-  width: 100%;
-  padding: 20px 30px 8px;
-}
-
-.login-footer-badges span {
-  flex: 1;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-family: var(--sm-font);
-}
-
-.login-footer-badges span:first-child {
-  text-align: left;
-}
-
-.login-footer-badges span:last-child {
-  text-align: right;
-}
-
 @media (max-width: 520px) {
   .login-card {
     padding: 28px 20px;
   }
 
-  .login-footer-badges {
+  .login-page .sm-footer-badges {
     flex-direction: column;
     align-items: center;
     gap: 12px;

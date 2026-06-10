@@ -52,7 +52,7 @@ const validarForm = () => {
   return 'Ya existe una cuenta con ese email';
   }
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
   if (!passwordRegex.test(form.password)) {
     return 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo';
   }
@@ -248,7 +248,7 @@ const handleRegistro = () => {
         </div>
       </div>
 
-      <div className="register-footer-badges">
+      <div className="sm-footer-badges">
         <span><span aria-hidden="true">🛡</span> Conexión segura</span>
         <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
         <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>

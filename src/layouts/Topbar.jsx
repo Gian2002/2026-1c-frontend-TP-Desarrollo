@@ -4,7 +4,7 @@ import NotificationBell from '../components/notification-bell/NotificationBell';
 import Avatar from '../components/avatar/Avatar';
 import Button from '../components/button/Button';
 import Icon from '../components/icon/Icon';
-import ConfirmModal from '../components/confirm-modal/confirmModal';
+import ConfirmModal from '../components/modals/confirm-modal/ConfirmModal';
 
 export default function Topbar({
   wordmark = 'Sweet Medical',

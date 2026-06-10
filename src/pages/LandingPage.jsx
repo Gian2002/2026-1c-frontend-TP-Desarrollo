@@ -10,7 +10,7 @@ import LandingStatItem from '../components/landing/LandingStatItem';
 
 import sweetMedicalWordmark from '../assets/logos/sweet-medical-wordmark.png';
 
-import '../styles/LandingPage.css';
+import '../styles/pages/LandingPage.css';
 
 const coverageItems = [
   {

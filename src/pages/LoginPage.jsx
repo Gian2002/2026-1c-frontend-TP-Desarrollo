@@ -6,7 +6,6 @@ import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
 import '../styles/pages/LoginPage.css';
-import sweetMedicalMark from '../assets/logos/sweet-medical-mark.svg';
 import Icon from '../components/icon/Icon';
 
 export default function LoginPage() {
@@ -110,7 +109,7 @@ const handleLogin = () => {
             {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </Button>
 
-          <div className="login-card__divider">
+          <div className="sm-divider-line">
             <span>o continuá con</span>
           </div>
 
@@ -122,7 +121,7 @@ const handleLogin = () => {
         </div>
       </div>
 
-      <div className="login-footer-badges">
+      <div className="sm-footer-badges">
         <span><span aria-hidden="true">🛡</span> Conexión segura</span>
         <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
         <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>
