@@ -14,6 +14,7 @@ import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
 import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
 import MiPerfilPaciente from './pages/MiPerfilPaciente';
+import DetallePaciente from './pages/DetallePaciente';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import HomeMedico from './pages/HomeMedico';
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="home" element={<HomeMedico />} />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
         <Route path="disponibilidad" element={<DisponibilidadYServicios />} />
+        <Route path="pacientes/:id" element={<DetallePaciente />} />
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
       </Route>
     </Routes>

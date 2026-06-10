@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import Card from '../card/Card';
 import Button from '../button/Button';
@@ -8,7 +9,7 @@ import ConfirmModal from '../modals/confirm-modal/ConfirmModal';
 import ReprogramarModal from '../modals/reprogramar-modal/ReprogramarModal';
 
 import useConfirmModal from '../../hooks/useConfirmModal';
-import { getTextoFechaTurno, esTurnoPasado } from '../../utils/fechasTurnos';
+import { getTextoFechaTurno, esTurnoPasado, esTurnoDeHoy } from '../../utils/fechasTurnos';
 
 import './TurnoCard.css';
 
@@ -93,8 +94,15 @@ function TurnoInfoPaciente({ turno }) {
 
 function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, onConfirmarTurno, onFeedback }) {
   const esMedico = variant === 'medico';
+  const navigate = useNavigate();
   const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
   const cancelModal = useConfirmModal();
+
+  const handleVerPaciente = () => {
+    if (turno.paciente?.id) {
+      navigate(`/medico/pacientes/${turno.paciente.id}`);
+    }
+  };
 
   const handleAbrirCancelar = () => {
     cancelModal.openModal(turno);
@@ -139,6 +147,16 @@ function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, o
   return (
     <>
       <div className="turno-card__acciones">
+        {esMedico && turno.paciente?.id && (
+          <Button
+            variant="ghost"
+            iconLeft="user"
+            onClick={handleVerPaciente}
+          >
+            Ver paciente
+          </Button>
+        )}
+
         {esMedico && turno.estado === 'Pendiente' && (
           <Button
             variant="success"
@@ -151,7 +169,7 @@ function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, o
 
         {esMedico && turno.estado === 'Confirmado' && (
           <>
-            {esTurnoPasado(turno) && (
+            {esTurnoDeHoy(turno) && esTurnoPasado(turno) && (
               <Button
                 variant="ghost"
                 iconLeft="checkCircle"
