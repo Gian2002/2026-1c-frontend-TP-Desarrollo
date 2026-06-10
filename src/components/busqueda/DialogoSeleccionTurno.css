@@ -18,3 +18,5 @@
 /* footer: los tres botones en una línea, centrados (wrap prolijo si la ventana es muy angosta) */
 .dialogo-turno__acciones{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;width:100%}
 .dialogo-turno__acciones .sm-btn{padding:10px 14px;font-size:13.5px}
+
+.dialogo-turno__aclaracion{font-size:13px;color:var(--sm-fg-3);padding:12px 14px;background:var(--sm-bg-subtle);border-radius:var(--sm-radius-sm);border-left:3px solid var(--sm-fg-3)}

@@ -196,8 +196,8 @@ export default function BuscarTurnosAsistente() {
 
       {sinPacientes ? (
         <Card className="buscar-asistente__feedback buscar-asistente__feedback--error">
-          No se pudieron cargar los pacientes desde el backend. Verificá que el servidor esté
-          corriendo en {process.env.REACT_APP_API_URL || 'http://localhost:8080'}.
+          <Icon name="alertTriangle" size={20} />
+          Parece que hay un problema de conexión. Verificá tu conexión a internet e intenta de nuevo.
         </Card>
       ) : fase === 'asistente' ? (
         <AsistenteBusqueda
@@ -239,10 +239,18 @@ export default function BuscarTurnosAsistente() {
 
           {busqueda.error && (
             <Card className="buscar-asistente__feedback buscar-asistente__feedback--error">
-              {busqueda.error}
+              <Icon name="alertTriangle" size={20} />
+              <span>{busqueda.error}</span>
               <Button variant="secondary" onClick={() => ejecutar(criterios, orden, page)}>
                 Reintentar
               </Button>
+            </Card>
+          )}
+
+          {busqueda.cargando && (
+            <Card className="buscar-asistente__feedback buscar-asistente__feedback--loading">
+              <Icon name="loader" size={20} />
+              Buscando turnos disponibles...
             </Card>
           )}
 
@@ -253,7 +261,7 @@ export default function BuscarTurnosAsistente() {
             </Card>
           )}
 
-          {!busqueda.error &&
+          {!busqueda.error && !busqueda.cargando &&
             busqueda.resultados.map((slot) => {
               const clave = claveSlot(slot);
               return (

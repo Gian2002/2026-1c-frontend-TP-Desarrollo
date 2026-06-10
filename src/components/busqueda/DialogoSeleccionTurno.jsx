@@ -43,12 +43,12 @@ export default function DialogoSeleccionTurno({
       width={560}
       footer={
         <div className="dialogo-turno__acciones">
-          <Button variant="ghost" onClick={onGuardar} disabled={confirmando}>
-            Seguir buscando
+          <Button variant="secondary" onClick={onGuardar} disabled={confirmando}>
+            Agregar y seguir buscando
           </Button>
           {hayCarrito && (
             <Button variant="secondary" onClick={onConfirmarSolo} disabled={confirmando}>
-              Confirmar solo este
+              Reservar solo este turno
             </Button>
           )}
           <Button
@@ -57,11 +57,7 @@ export default function DialogoSeleccionTurno({
             onClick={hayCarrito ? onConfirmarTodos : onConfirmarSolo}
             disabled={confirmando}
           >
-            {confirmando
-              ? 'Confirmando...'
-              : hayCarrito
-              ? `Confirmar todos (${totalTodos})`
-              : 'Confirmar este turno'}
+            {confirmando ? 'Confirmando...' : 'Finalizar selección'}
           </Button>
         </div>
       }
@@ -90,6 +86,10 @@ export default function DialogoSeleccionTurno({
               Total {hayCarrito ? `(${totalTodos} turnos)` : ''}
             </span>
             <strong>{formatearCosto(totalCosto) || '$0'}</strong>
+          </div>
+
+          <div className="dialogo-turno__aclaracion">
+            Podés agregar este turno y seguir buscando, o finalizar para confirmar todos los turnos seleccionados en el carrito.
           </div>
         </div>
       )}

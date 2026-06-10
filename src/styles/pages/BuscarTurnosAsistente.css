@@ -13,7 +13,13 @@
 .buscar-asistente__orden{min-width:200px}
 
 .buscar-asistente__feedback{padding:22px 24px;color:var(--sm-fg-3);font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
-.buscar-asistente__feedback--error{color:var(--sm-danger-fg)}
+.buscar-asistente__feedback svg{flex:none;color:currentColor}
+.buscar-asistente__feedback--error{color:var(--sm-danger-fg);background:#fef3f3;border:1px solid var(--sm-danger-bg);justify-content:flex-start;align-items:flex-start;gap:14px}
+.buscar-asistente__feedback--error span{flex:1;padding-top:2px}
+.buscar-asistente__feedback--loading{color:var(--sm-fg-2);background:var(--sm-bg-subtle);border:1px solid var(--sm-border);justify-content:flex-start}
+.buscar-asistente__feedback--loading svg{animation:spin 1s linear infinite}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
 .buscar-asistente__exito{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--sm-fg-1)}
 .buscar-asistente__exito svg{color:var(--sm-success-fg)}

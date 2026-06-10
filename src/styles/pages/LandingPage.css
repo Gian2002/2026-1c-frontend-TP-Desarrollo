@@ -541,11 +541,9 @@ html {
 
     background:
       linear-gradient(
-        rgba(234, 234, 234, 0.55),
-        rgba(234, 234, 234, 0.55)
+        rgba(234, 234, 234, 0.95),
+        rgba(234, 234, 234, 0.95)
       ),
-
-      url('../../assets/medica.png') center center / cover no-repeat,
       #D2D0CC;
   }
 

@@ -30,9 +30,12 @@ export default function useBusquedaTurnos() {
         });
       })
       .catch((error) => {
+        const mensaje = error?.response?.status === 0 || error?.code === 'ECONNABORTED'
+          ? 'Parece que hay un problema de conexión. Verifica tu conexión a internet.'
+          : error?.response?.data?.message || 'No se pudieron buscar los turnos.';
         setEstado({
           cargando: false,
-          error: mensajeDeError(error, 'No se pudieron buscar los turnos.'),
+          error: mensaje,
           resultados: [],
           paginacion: null,
           buscado: true,
