@@ -1,0 +1,125 @@
+.login-page {
+  min-height: 100vh;
+  background: var(--sm-auth-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 auto 24px;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  position: relative;
+}
+
+.login-brand__logo {
+  height: 32px;
+  width: auto;
+}
+
+.login-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  max-width: 460px;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: var(--sm-radius-xl);
+  padding: 40px 44px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--sm-shadow-lg);
+}
+
+.login-card__error {
+  font-size: 13px;
+  color: var(--sm-danger-fg);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.login-card__title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--sm-red);
+  text-align: center;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.login-card__subtitle {
+  font-size: 14px;
+  color: var(--sm-fg-3);
+  text-align: center;
+  line-height: 1.55;
+  margin-bottom: 28px;
+}
+
+.login-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 20px;
+  text-align: end;
+}
+
+.login-card__forgot {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sm-red);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.login-card__forgot:hover {
+  color: var(--sm-red-hover);
+}
+
+.login-card__submit {
+  width: 100%;
+  margin-bottom: 18px;
+  justify-content: center;
+}
+
+.login-card__register-link {
+  display: block;
+  text-decoration: none;
+}
+
+.login-card__register-link .sm-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-page .sm-footer-badges {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}

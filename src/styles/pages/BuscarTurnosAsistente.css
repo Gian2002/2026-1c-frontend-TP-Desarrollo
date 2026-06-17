@@ -1,0 +1,25 @@
+/* Buscar turnos (asistente) — layout de página */
+.buscar-asistente--con-carrito{padding-bottom:96px}
+
+.buscar-asistente__resultados{min-width:0;max-width:900px;margin:0 auto}
+
+.buscar-asistente__resumen{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;margin-bottom:14px;flex-wrap:wrap}
+.buscar-asistente__chips{display:flex;flex-wrap:wrap;gap:8px}
+.buscar-asistente__chip{display:inline-flex;align-items:center;gap:6px;background:var(--sm-bg-subtle);border:1px solid var(--sm-border);border-radius:var(--sm-radius-pill);padding:5px 12px;font-size:13px;color:var(--sm-fg-2);font-weight:500}
+.buscar-asistente__chip svg{color:var(--sm-red)}
+
+.buscar-asistente__resbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;margin-bottom:16px}
+.buscar-asistente__count{font-size:14px;color:var(--sm-fg-2)}
+.buscar-asistente__orden{min-width:200px}
+
+.buscar-asistente__feedback{padding:22px 24px;color:var(--sm-fg-3);font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.buscar-asistente__feedback svg{flex:none;color:currentColor}
+.buscar-asistente__feedback--error{color:var(--sm-danger-fg);background:#fef3f3;border:1px solid var(--sm-danger-bg);justify-content:flex-start;align-items:flex-start;gap:14px}
+.buscar-asistente__feedback--error span{flex:1;padding-top:2px}
+.buscar-asistente__feedback--loading{color:var(--sm-fg-2);background:var(--sm-bg-subtle);border:1px solid var(--sm-border);justify-content:flex-start}
+.buscar-asistente__feedback--loading svg{animation:spin 1s linear infinite}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.buscar-asistente__exito{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--sm-fg-1)}
+.buscar-asistente__exito svg{color:var(--sm-success-fg)}

@@ -1,0 +1,53 @@
+/* ========================= */
+/* Mi perfil */
+/* Nota: las clases .home-* (grid2, sec-title, etc.) se definen en Home.css
+   (con sus media queries). No las redefinas acá: duplicarlas sin media pisa
+   las reglas responsive de Home y rompe el dashboard en mobile. */
+/* ========================= */
+
+.perfil-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(420px, 0.95fr);
+  align-items: stretch;
+  gap: 20px;
+}
+
+/* Hace que ambas cards tengan la misma altura */
+.perfil-grid > .sm-card {
+  height: 100%;
+}
+
+/* Card de datos del paciente más grande.
+   No forzar display:flex acá: PacienteCard usa su propio grid responsive
+   (360px 1fr 360px → 1fr en mobile) y pisarlo con flex le rompe el colapso. */
+.perfil-grid > .sm-card:first-child {
+  min-height: 210px;
+  padding: 28px 32px;
+}
+
+/* Card de cobertura solo en Mi perfil */
+.home-cov--perfil {
+  min-height: 210px;
+  padding: 28px 32px;
+}
+
+.home-cov--perfil .home-cov__list {
+  margin-top: 22px;
+  gap: 14px 24px;
+  grid-template-columns: max-content 1fr;
+}
+
+.home-cov--perfil .home-cov__edit {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* Responsive */
+@media (max-width: 1280px) {
+  .perfil-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-cov--perfil {
+    min-height: auto;
+  }
+}

@@ -1,0 +1,19 @@
+.disponibilidad-header {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--sm-space-6);
+  align-items: stretch;
+  margin-bottom: var(--sm-space-6);
+}
+
+.disponibilidad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-6);
+}
+
+@media (max-width: 900px) {
+  .disponibilidad-header {
+    grid-template-columns: 1fr;
+  }
+}

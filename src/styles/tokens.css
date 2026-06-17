@@ -1,0 +1,110 @@
+/* ============================================================
+   Sweet Medical — Design Tokens
+   Colors + Typography foundations
+   Font: Inter (400/500/600/700) — SIL OFL, loaded from Google Fonts
+   Brand red sampled from the logo + product mockups: #C90000
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* ---- Brand ------------------------------------------------ */
+  --sm-red:          #C90000;  /* primary brand red — buttons, links, active nav, logo */
+  --sm-red-hover:    #A80000;  /* hover / darker */
+  --sm-red-press:    #8C0000;  /* pressed */
+  --sm-red-tint:     #FBE9EC;  /* pink-red icon circles, soft fills */
+  --sm-red-tint-2:   #FDF2F4;  /* faintest red wash */
+  --sm-auth-bg:      #9B1C1C;  /* deep-red backdrop for login/register pages */
+  --sm-auth-fg-muted: rgba(255, 255, 255, 0.85); /* footer badges over auth bg */
+
+  /* ---- Neutrals (foreground) ------------------------------- */
+  --sm-fg-1: #111827;  /* headings, primary text */
+  --sm-fg-2: #374151;  /* body text */
+  --sm-fg-3: #6B7280;  /* secondary / muted */
+  --sm-fg-4: #9CA3AF;  /* faint / placeholders */
+
+  /* ---- Neutrals (background + lines) ----------------------- */
+  --sm-bg-app:      #F7F7F8;  /* app canvas behind cards */
+  --sm-bg-surface:  #FFFFFF;  /* cards, panels, sidebar */
+  --sm-bg-subtle:   #FAFAFB;  /* zebra rows, inset wells */
+  --sm-border:      #EBECEE;  /* hairline card/divider border */
+  --sm-border-strong:#DCDEE3; /* inputs, stronger separators */
+
+  /* ---- Semantic: status ------------------------------------ */
+  /* success — Confirmado / Cubierto por tu plan */
+  --sm-success-fg:  #15803D;
+  --sm-success-bg:  #E7F6EC;
+  /* warning — Pendiente / Parcialmente cubierto (cost) */
+  --sm-warning-fg:  #B45309;
+  --sm-warning-bg:  #FBEFD9;
+  /* info — Parcialmente cubierto (coverage) / Virtual */
+  --sm-info-fg:     #1D4ED8;
+  --sm-info-bg:     #E6EEFB;
+  /* danger — Cancelado / Out of Network / Eliminar */
+  --sm-danger-fg:   #C2410C;
+  --sm-danger-bg:   #FBE7D7;
+
+  /* ---- Semantic: category chips (admin tables) ------------- */
+  --sm-tag-violet-fg: #6D5BD0;  --sm-tag-violet-bg: #EDEAFB;  /* Práctica */
+  --sm-tag-blue-fg:   #1D4ED8;  --sm-tag-blue-bg:   #E6EEFB;  /* Especialidad / Servicio */
+
+  /* ---- Left-accent rail colors (doctor cards) -------------- */
+  --sm-rail-covered:  #16A34A;  /* covered in network */
+  --sm-rail-partial:  #2563EB;  /* partially covered */
+  --sm-rail-out:      #EA580C;  /* out of network */
+
+  /* ---- Radii ----------------------------------------------- */
+  --sm-radius-sm:  8px;
+  --sm-radius-md:  12px;
+  --sm-radius-lg:  16px;
+  --sm-radius-xl:  20px;
+  --sm-radius-pill: 999px;
+
+  /* ---- Elevation (soft, low-contrast) ---------------------- */
+  --sm-shadow-xs: 0 1px 2px rgba(17,24,39,.05);
+  --sm-shadow-sm: 0 1px 3px rgba(17,24,39,.06), 0 1px 2px rgba(17,24,39,.04);
+  --sm-shadow-md: 0 4px 12px rgba(17,24,39,.07), 0 2px 4px rgba(17,24,39,.04);
+  --sm-shadow-lg: 0 12px 32px rgba(17,24,39,.12);
+  --sm-shadow-ring: 0 0 0 4px rgba(201,0,0,.12); /* focus ring */
+
+  /* ---- Spacing scale (4px base) ---------------------------- */
+  --sm-space-1: 4px;
+  --sm-space-2: 8px;
+  --sm-space-3: 12px;
+  --sm-space-4: 16px;
+  --sm-space-5: 20px;
+  --sm-space-6: 24px;
+  --sm-space-8: 32px;
+  --sm-space-10: 40px;
+  --sm-space-12: 48px;
+
+  /* ---- Type ------------------------------------------------ */
+  --sm-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* role-based type tokens: size / weight / line-height / tracking */
+  --sm-display:    800 48px/1.02 var(--sm-font);  /* big page titles "Hola, Juan" */
+  --sm-display-ls: -0.02em;
+  --sm-h1:         700 30px/1.1 var(--sm-font);
+  --sm-h2:         700 22px/1.2 var(--sm-font);   /* section / card group titles */
+  --sm-h3:         600 18px/1.3 var(--sm-font);   /* card titles */
+  --sm-body-lg:    400 18px/1.5 var(--sm-font);   /* subtitle / lead */
+  --sm-body:       400 16px/1.55 var(--sm-font);
+  --sm-body-strong:600 16px/1.55 var(--sm-font);
+  --sm-body-sm:    400 14px/1.5 var(--sm-font);
+  --sm-label:      500 13px/1.3 var(--sm-font);   /* form labels, table headers */
+  --sm-caption:    400 12px/1.4 var(--sm-font);   /* timestamps, helper text */
+  --sm-overline:   600 12px/1.2 var(--sm-font);   /* uppercase eyebrows */
+  --sm-overline-ls: 0.04em;
+}
+
+/* ---- Optional ready-to-use semantic classes ---------------- */
+.sm-display   { font: var(--sm-display);  letter-spacing: var(--sm-display-ls); color: var(--sm-fg-1); }
+.sm-h1        { font: var(--sm-h1);  color: var(--sm-fg-1); }
+.sm-h2        { font: var(--sm-h2);  color: var(--sm-fg-1); }
+.sm-h3        { font: var(--sm-h3);  color: var(--sm-fg-1); }
+.sm-body      { font: var(--sm-body);    color: var(--sm-fg-2); }
+.sm-body-sm   { font: var(--sm-body-sm); color: var(--sm-fg-2); }
+.sm-muted     { color: var(--sm-fg-3); }
+.sm-label     { font: var(--sm-label); color: var(--sm-fg-3); }
+.sm-overline  { font: var(--sm-overline); letter-spacing: var(--sm-overline-ls);
+                text-transform: uppercase; color: var(--sm-fg-3); }

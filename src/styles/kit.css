@@ -1,0 +1,142 @@
+/* Sweet Medical — shared UI-kit chrome (built on ../../colors_and_type.css tokens) */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sm-font);color:var(--sm-fg-2);background:var(--sm-bg-app);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ---------- Accesibilidad ---------- */
+/* Foco visible y consistente para navegación por teclado */
+:focus-visible{outline:2px solid var(--sm-red);outline-offset:2px;border-radius:var(--sm-radius-sm)}
+/* Contenido solo para lectores de pantalla */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Enlace para saltar al contenido principal */
+.sm-skip-link{position:absolute;left:8px;top:-48px;z-index:100;background:var(--sm-red);color:#fff;padding:10px 16px;border-radius:var(--sm-radius-sm);font-weight:600;font-size:14px;text-decoration:none;transition:top .15s}
+.sm-skip-link:focus{top:8px}
+
+/* ---------- App shell ---------- */
+.sm-app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.sm-side{background:#fff;border-right:1px solid var(--sm-border);display:flex;flex-direction:column;padding:18px 16px;position:sticky;top:0;height:100vh}
+.sm-side-lock{display:flex;align-items:center;gap:11px;padding:6px 8px 18px}
+.sm-side-lock .sq{width:42px;height:42px;border-radius:11px;background:var(--sm-red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:var(--sm-shadow-sm)}
+.sm-side-lock b{font-size:15px;color:var(--sm-fg-1);font-weight:700;line-height:1.2;display:block}
+.sm-side-lock small{font-size:12px;color:var(--sm-fg-3);font-weight:500}
+.sm-nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.sm-nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:var(--sm-radius-sm);font-size:14.5px;font-weight:500;color:var(--sm-fg-2);text-decoration:none;transition:background .12s}
+.sm-nav a:hover{background:var(--sm-bg-subtle)}
+.sm-nav a.active{background:var(--sm-red);color:#fff;font-weight:600}
+.sm-nav a .ct{margin-left:auto;background:var(--sm-red);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.sm-nav a.active .ct{background:#fff;color:var(--sm-red)}
+.sm-help{margin-top:auto;background:#fff;border:1px solid var(--sm-border);border-radius:var(--sm-radius-md);padding:18px 16px;text-align:center;box-shadow:var(--sm-shadow-xs)}
+.sm-help .hi{color:var(--sm-red);display:flex;justify-content:center;margin-bottom:8px}
+.sm-help b{font-size:14px;color:var(--sm-fg-1);display:block;margin-bottom:4px}
+.sm-help p{font-size:12.5px;color:var(--sm-fg-3);margin:0 0 12px;line-height:1.5}
+.sm-help button,
+.sm-help a.sm-help-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;background:#fff;border:1.5px solid var(--sm-red);color:var(--sm-red);font-weight:600;font-size:13px;padding:9px;border-radius:var(--sm-radius-sm);text-decoration:none}
+.sm-help button:hover,
+.sm-help a.sm-help-cta:hover{background:var(--sm-red-tint-2)}
+
+.sm-main{display:flex;flex-direction:column;min-width:0}
+.sm-top{height:72px;background:#fff;border-bottom:1px solid var(--sm-border);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;position:sticky;top:0;z-index:5}
+.sm-top__actions{display:flex;align-items:center;gap:14px}
+.sm-top__logout{white-space:nowrap}
+.sm-top .wm{font-size:22px;font-weight:800;color:var(--sm-red);letter-spacing:-.02em;white-space:nowrap}
+.sm-search{flex:1;max-width:440px;margin-left:auto;position:relative;display:flex;align-items:center}
+.sm-search svg{position:absolute;left:14px;color:var(--sm-fg-4)}
+.sm-search input{width:100%;border:1px solid var(--sm-border-strong);background:#fff;border-radius:var(--sm-radius-pill);padding:10px 16px 10px 40px;font-size:14px;font-family:inherit;outline:none;color:var(--sm-fg-1)}
+.sm-search input:focus{border-color:var(--sm-red);box-shadow:var(--sm-shadow-ring)}
+.sm-top .bell{position:relative;color:var(--sm-fg-2);display:flex;cursor:pointer}
+.sm-top .bell .ct{position:absolute;top:-6px;right:-6px;background:var(--sm-red);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.sm-top .ava{width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--sm-red-tint);border:2px solid #fff;box-shadow:0 0 0 1px var(--sm-border)}
+.sm-top .ava img{width:100%;height:100%;object-fit:cover}
+.sm-content{padding:32px;flex:1}
+.sm-content.wide{max-width:1180px;width:100%;margin:0 auto}
+
+/* ---------- Generic atoms ---------- */
+.sm-card{background:#fff;border:1px solid var(--sm-border);border-radius:var(--sm-radius-lg);box-shadow:var(--sm-shadow-sm)}
+.sm-page-title{font:var(--sm-display);font-size:40px;letter-spacing:-.02em;color:var(--sm-fg-1);margin:0}
+.sm-page-sub{font:var(--sm-body-lg);color:var(--sm-fg-3);margin:8px 0 0}
+.sm-btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;border-radius:var(--sm-radius-sm);padding:11px 18px;border:1.5px solid transparent;transition:background .12s,box-shadow .12s;white-space:nowrap}
+.sm-btn-pri{background:var(--sm-red);color:#fff}
+.sm-btn-pri:hover{background:var(--sm-red-hover)}
+.sm-btn-pri:active{background:var(--sm-red-press)}
+.sm-btn-sec{background:#fff;color:var(--sm-red);border-color:var(--sm-red)}
+.sm-btn-sec:hover{background:var(--sm-red-tint-2)}
+.sm-btn-ghost{background:transparent;color:var(--sm-red);padding:11px 6px}
+.sm-btn-ghost:hover{color:var(--sm-red-hover)}
+.sm-btn-danger{background:#fff;color:var(--sm-danger-fg);border-color:var(--sm-danger-bg)}
+.sm-btn-danger:hover{background:var(--sm-danger-bg)}
+.sm-btn-success{background:#fff;color:var(--sm-success-fg);border-color:var(--sm-success-bg)}
+.sm-btn-success:hover{background:var(--sm-success-bg)}
+.sm-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--sm-radius-pill);font-size:12.5px;font-weight:600;white-space:nowrap}
+.sm-pill-success{background:var(--sm-success-bg);color:var(--sm-success-fg)}
+.sm-pill-warning{background:var(--sm-warning-bg);color:var(--sm-warning-fg)}
+.sm-pill-info{background:var(--sm-info-bg);color:var(--sm-info-fg)}
+.sm-pill-danger{background:var(--sm-danger-bg);color:var(--sm-danger-fg)}
+.sm-pill-violet{background:var(--sm-tag-violet-bg);color:var(--sm-tag-violet-fg)}
+.sm-pill-blue{background:var(--sm-tag-blue-bg);color:var(--sm-tag-blue-fg)}
+.sm-icirc{width:44px;height:44px;border-radius:50%;background:var(--sm-red-tint);color:var(--sm-red);display:flex;align-items:center;justify-content:center;flex:none}
+.sm-divider{height:1px;background:var(--sm-border);border:0;margin:0}
+/* "o" separator line with rules on each side (login / register cards) */
+.sm-divider-line{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sm-divider-line::before,.sm-divider-line::after{content:'';flex:1;height:1px;background:var(--sm-border)}
+.sm-divider-line span{font-size:13px;color:var(--sm-fg-4)}
+/* footer badges row over the deep-red auth backdrop (login / register) */
+.sm-footer-badges{display:flex;width:100%;padding:20px 30px 8px}
+.sm-footer-badges span{flex:1;text-align:center;color:var(--sm-auth-fg-muted);font-size:13px;font-family:var(--sm-font)}
+.sm-footer-badges span:first-child{text-align:left}
+.sm-footer-badges span:last-child{text-align:right}
+.sm-avatar{border-radius:50%;overflow:hidden;background:var(--sm-red-tint);flex:none}
+.sm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-side-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sm-side-logo {
+  width: 155px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sm-side-role {
+  color: var(--sm-fg-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-left: 2px;
+}
+
+/* ---------- Responsive shell: sidebar como drawer en mobile ---------- */
+.sm-side{overflow-y:auto}
+.sm-top__left{display:flex;align-items:center;gap:12px;min-width:0}
+.sm-top__menu{display:none;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--sm-fg-1);border-radius:var(--sm-radius-sm);cursor:pointer;flex:none}
+.sm-top__menu:hover{background:var(--sm-bg-subtle)}
+.sm-side__close{display:none;align-self:flex-end;border:0;background:transparent;color:var(--sm-fg-3);cursor:pointer;padding:4px;margin-bottom:-8px;border-radius:var(--sm-radius-sm)}
+.sm-side__close:hover{background:var(--sm-bg-subtle);color:var(--sm-fg-1)}
+.sm-side-scrim{display:none}
+
+@media (max-width: 900px){
+  .sm-app{grid-template-columns:1fr}
+  .sm-side{position:fixed;top:0;left:0;height:100dvh;width:min(284px,84vw);z-index:60;transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--sm-shadow-lg)}
+  .sm-side.is-open{transform:translateX(0)}
+  .sm-side-scrim{display:block;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:55}
+  .sm-side__close{display:flex}
+  .sm-top__menu{display:flex}
+  .sm-top{padding:0 16px;gap:12px}
+  .sm-top .wm{font-size:18px}
+  .sm-top__logout{padding:11px 8px}
+  .sm-top__logout-label{display:none}
+  .sm-content{padding:20px 16px}
+  .sm-page-title{font-size:30px}
+}
+
+/* En pantallas muy chicas, el wordmark del topbar se oculta (el logo está en el drawer)
+   para que no se superponga con la campana de notificaciones. */
+@media (max-width: 420px){
+  .sm-top .wm{display:none}
+}

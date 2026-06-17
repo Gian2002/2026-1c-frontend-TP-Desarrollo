@@ -1,0 +1,29 @@
+// Configuraciones de navegación por persona.
+// Cada item: { id, label, icon (nombre del Icon), to (ruta), count? (badge), end? }
+
+export const patientNav = [
+  { id: 'home',           label: 'Inicio',          icon: 'home',          to: '/paciente/home' },
+  { id: 'buscar',         label: 'Buscar turnos',   icon: 'search',        to: '/paciente/buscar' },
+  { id: 'turnos',         label: 'Mis turnos',      icon: 'calendarCheck', to: '/paciente/turnos' },
+  { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/paciente/notificaciones' },
+  { id: 'perfil',         label: 'Mi perfil',       icon: 'user',          to: '/paciente/perfil' },
+];
+
+export const providerNav = [
+  { id: 'home',           label: 'Inicio',          icon: 'home',          to: '/medico/home' },
+  { id: 'turnos',         label: 'Mis turnos',      icon: 'calendarCheck', to: '/medico/turnos' },
+  { id: 'disponibilidad', label: 'Disponibilidad y servicios',  icon: 'calendar',      to: '/medico/disponibilidad' },
+  { id: 'notificaciones', label: 'Notificaciones',  icon: 'bell',          to: '/medico/notificaciones' },
+];
+
+export const demoPatientUser = {
+  name: 'Juan Pérez',
+  bg: '#F3C6CD',
+  fg: '#B0344A',
+};
+
+export const demoProviderUser = {
+  name: 'Dra. Camila Torres',
+  bg: '#F3C6CD',
+  fg: '#B0344A',
+};

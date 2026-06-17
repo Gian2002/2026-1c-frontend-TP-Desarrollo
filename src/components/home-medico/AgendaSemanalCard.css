@@ -1,0 +1,54 @@
+.home-medico__semanal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-4);
+  padding: var(--sm-space-5);
+}
+
+.home-medico__semanal h2 {
+  margin: 0;
+}
+
+.home-medico__tabla-wrap {
+  overflow-x: auto;
+}
+
+.home-medico__tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.home-medico__tabla th {
+  text-align: left;
+  font: var(--sm-label);
+  color: var(--sm-fg-3);
+  padding: var(--sm-space-2) var(--sm-space-3);
+  border-bottom: 1px solid var(--sm-border);
+  white-space: nowrap;
+}
+
+.home-medico__tabla td {
+  padding: var(--sm-space-3);
+  border-bottom: 1px solid var(--sm-border);
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-2);
+}
+
+.home-medico__tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.home-medico__tabla td.home-medico__td-dia {
+  font-weight: 700;
+  color: var(--sm-fg-1);
+}
+
+.home-medico__td-sede {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+}
+
+.home-medico__td-sede svg {
+  color: var(--sm-red);
+}

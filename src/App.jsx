@@ -1,0 +1,74 @@
+import { Routes, Route } from 'react-router-dom';
+
+import AppShell from './layouts/AppShell';
+import {
+  patientNav,
+  providerNav,
+  demoPatientUser,
+  demoProviderUser,
+} from './config/nav';
+
+import LandingPage from './pages/LandingPage';
+import HomePaciente from './pages/HomePaciente';
+import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
+import MisTurnos from './pages/MisTurnos';
+import Notificaciones from './pages/Notificaciones';
+import MiPerfilPaciente from './pages/MiPerfilPaciente';
+import DetallePaciente from './pages/DetallePaciente';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import HomeMedico from './pages/HomeMedico';
+import DisponibilidadYServicios from './pages/DisponibilidadYServicios';
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Página pública / landing */}
+      <Route index element={<LandingPage />} />
+
+      {/* Página pública / login */}
+      <Route path="login" element={<LoginPage />} />
+
+      {/* Página pública / register */}
+      <Route path="registro" element={<RegisterPage />} />
+
+      {/* Portal del paciente */}
+      <Route
+        path="paciente"
+        element={
+          <AppShell
+            nav={patientNav}
+            role="Portal del paciente"
+            user={demoPatientUser}
+            variant="paciente"
+          />
+        }
+      >
+        <Route path="home" element={<HomePaciente />} />
+        <Route path="buscar" element={<BuscarTurnosAsistente />} />
+        <Route path="turnos" element={<MisTurnos variant="paciente" />} />
+        <Route path="notificaciones" element={<Notificaciones variant="paciente" />} />
+        <Route path="perfil" element={<MiPerfilPaciente />} />
+      </Route>
+
+      {/* Portal del médico */}
+      <Route
+        path="medico"
+        element={
+          <AppShell
+            nav={providerNav}
+            role="Portal del médico"
+            user={demoProviderUser}
+            variant="medico"
+          />
+        }
+      >
+        <Route path="home" element={<HomeMedico />} />
+        <Route path="turnos" element={<MisTurnos variant="medico" />} />
+        <Route path="disponibilidad" element={<DisponibilidadYServicios />} />
+        <Route path="pacientes/:id" element={<DetallePaciente />} />
+        <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
+      </Route>
+    </Routes>
+  );
+}
