@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { loginMock } from '../mocks/usuariosMock';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
+import { useSession } from '../contexts/SessionContext';
+import { login as loginApi } from '../api/auth';
+import { mensajeDeError } from '../api/client';
 import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
-import '../styles/pages/LoginPage.css';
 import Icon from '../components/icon/Icon';
+import '../styles/pages/LoginPage.css';
 
 export default function LoginPage() {
   const [recordarme, setRecordarme] = useState(true);
@@ -15,34 +17,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
+  const { login } = useSession();
 
 const handleLogin = () => {
     setError('');
     setLoading(true);
 
-    loginMock(email, password)
-      .then(({ usuario }) => {
-        // Redirigís según el rol
-        if (usuario.rol === 'paciente') navigate('/paciente/home');
-        else if (usuario.rol === 'medico') navigate('/medico/home');
-        else navigate('/');
-      })
-      .catch(err => {
-        setError(err.message);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    loginApi(email, password)
+      .then(({ token }) => {
+      login(token);
+      const payload = jwtDecode(token);
+      if (payload.rol === 'paciente') navigate('/paciente/home');
+      else navigate('/medico/home');
+  })
+  .catch(err => setError(mensajeDeError(err, 'Credenciales incorrectas')))
+  .finally(() => setLoading(false));
   };
 
   return (
     <main className="login-page">
-    <div className="login-brand">
-    Sweet Medical
-    </div>
+      <div className="login-brand">
+        Sweet Medical
+      </div>
 
-    <div className="login-main">
+      <div className="login-main">
         <div className="login-card">
           <h1 className="login-card__title">Iniciá sesión</h1>
           <p className="login-card__subtitle">
@@ -60,38 +60,36 @@ const handleLogin = () => {
           />
 
           <div style={{ position: 'relative' }}>
-  <Input
-    label="Contraseña"
-    type={showPassword ? 'text' : 'password'}
-    placeholder="Ingresá tu contraseña"
-    iconLeft="lock"
-    value={password}
-    onChange={e => setPassword(e.target.value)}
-  />
-  <button
-    type="button"
-    onClick={() => setShowPassword(v => !v)}
-    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-    aria-pressed={showPassword}
-    style={{
-      position: 'absolute',
-      right: '12px',
-      bottom: '10px',
-      background: 'none',
-      border: 'none',
-      cursor: 'pointer',
-      padding: 0,
-      display: 'flex',
-      color: '#9CA3AF'
-    }}
-  >
-    <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
-  </button>
-</div>
+            <Input
+              label="Contraseña"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Ingresá tu contraseña"
+              iconLeft="lock"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(v => !v)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPassword}
+              style={{
+                position: 'absolute',
+                right: '12px',
+                bottom: '10px',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+                display: 'flex',
+                color: '#9CA3AF'
+              }}
+            >
+              <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
+            </button>
+          </div>
 
-            {error && (
-            <p className="login-card__error">{error}</p>
-            )}
+          {error && <p className="login-card__error">{error}</p>}
 
           <div className="login-card__row">
             <Checkbox
@@ -102,10 +100,12 @@ const handleLogin = () => {
             <button type="button" className="login-card__forgot">¿Olvidaste tu contraseña?</button>
           </div>
 
-            <Button variant="primary"
+          <Button
+            variant="primary"
             className="login-card__submit"
             onClick={handleLogin}
-            disabled={loading}>
+            disabled={loading}
+          >
             {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </Button>
 
@@ -126,7 +126,6 @@ const handleLogin = () => {
         <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
         <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>
       </div>
-
     </main>
   );
 }

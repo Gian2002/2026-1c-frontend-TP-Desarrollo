@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { usuariosMock } from '../mocks/usuariosMock';
+import { registro as registroApi } from '../api/auth';
+import { mensajeDeError } from '../api/client';
 import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
 import Icon from '../components/icon/Icon';
 import '../styles/pages/RegisterPage.css';
+
 
 export default function RegisterPage() {
   const [rol, setRol] = useState('paciente');
@@ -47,11 +49,6 @@ const validarForm = () => {
   return 'Ingresá un email válido';
   }
 
-  const emailExistente = usuariosMock.find(u => u.email === form.email);
-  if (emailExistente) {
-  return 'Ya existe una cuenta con ese email';
-  }
-
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
   if (!passwordRegex.test(form.password)) {
     return 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo';
@@ -74,30 +71,32 @@ const handleRegistro = () => {
   setError('');
   setLoading(true);
 
-  setTimeout(() => {
-    setLoading(false);
-    if (rol === 'paciente') navigate('/paciente/home');
-    else navigate('/medico/home');
-  }, 800);
-};
+  registroApi({
+      nombreUsuario: `${form.nombre} ${form.apellido}`,
+      email: form.email,
+      password: form.password,
+      rol,
+      ...(rol === 'medico' && { matricula: form.matricula })
+    })
+      .then(() => navigate('/login'))
+      .catch(err => setError(mensajeDeError(err, 'Error al crear la cuenta')))
+      .finally(() => setLoading(false));
+  };
 
   return (
     <main className="register-page">
-
       <div className="register-brand">
         Sweet Medical
       </div>
 
       <div className="register-main">
         <div className="register-card">
-
           <h1 className="register-card__title">Crear cuenta</h1>
           <p className="register-card__subtitle">
             Completá tus datos para crear tu cuenta
             y acceder a todos los beneficios.
           </p>
 
-          {/* Selector de rol */}
           <div className="register-card__rol" role="group" aria-label="Tipo de cuenta">
             <button
               type="button"
@@ -117,7 +116,6 @@ const handleRegistro = () => {
             </button>
           </div>
 
-          {/* Nombre y Apellido */}
           <div className="register-card__row-inputs">
             <Input
               label="Nombre"
@@ -166,7 +164,6 @@ const handleRegistro = () => {
             />
           )}
 
-          {/* Contraseña con ojito */}
           <div style={{ position: 'relative' }}>
             <Input
               label="Contraseña"
@@ -205,19 +202,11 @@ const handleRegistro = () => {
             label={
               <span>
                 Acepto los{' '}
-                <button
-                  type="button"
-                  className="register-card__link"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <button type="button" className="register-card__link" onClick={(e) => e.stopPropagation()}>
                   Términos y Condiciones
                 </button>
                 {' '}y la{' '}
-                <button
-                  type="button"
-                  className="register-card__link"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <button type="button" className="register-card__link" onClick={(e) => e.stopPropagation()}>
                   Política de Privacidad
                 </button>
               </span>
@@ -227,9 +216,7 @@ const handleRegistro = () => {
             className="register-card__terms"
           />
 
-          {error && (
-            <p className="register-card__error">{error}</p>
-          )}
+          {error && <p className="register-card__error">{error}</p>}
 
           <Button
             variant="primary"
@@ -244,7 +231,6 @@ const handleRegistro = () => {
             ¿Ya tenés una cuenta?{' '}
             <Link to="/login" className="register-card__link">Iniciá sesión</Link>
           </p>
-
         </div>
       </div>
 
@@ -253,7 +239,6 @@ const handleRegistro = () => {
         <span><span aria-hidden="true">📅</span> Gestión de turnos online</span>
         <span><span aria-hidden="true">👥</span> Más de 1.200 profesionales</span>
       </div>
-
     </main>
   );
 }
