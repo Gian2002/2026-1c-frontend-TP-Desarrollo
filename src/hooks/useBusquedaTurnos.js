@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 
 import { buscarTurnosDisponibles } from '../api/turnos';
-import { mensajeDeError } from '../api/client';
 
 const ESTADO_INICIAL = {
   cargando: false,

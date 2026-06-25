@@ -1,68 +1,114 @@
-import { useMemo } from 'react';
-import { TURNOS_MOCK } from '../mocks/turnosMock';
+import { useEffect, useState } from 'react';
+import { useSession } from '../contexts/SessionContext';
+import { getMedicoPorId } from '../api/medicos';
+import { getPerfilMedicoDeUsuario } from '../api/usuarios';
 
-const MEDICO_MOCK = {
-  nombre: 'Dra. Camila Torres',
-  matricula: 'M.N. 145982',
-  especialidades: ['Dermatología', 'Clínica médica', 'Cosmetología'],
-  experiencia: '12 años de experiencia',
-  modalidad: 'Atención presencial y virtual',
-  email: 'camila.torres@sweetmedical.com',
-  telefono: '11 4567 8901',
-  duracionTurno: '30 min',
-  turnosDisponibles: 18,
+const DIAS = {
+  LUNES: 'Lunes',
+  MARTES: 'Martes',
+  MIERCOLES: 'Miércoles',
+  JUEVES: 'Jueves',
+  VIERNES: 'Viernes',
+  SABADO: 'Sábado',
+  DOMINGO: 'Domingo',
 };
 
-const SEDES_MOCK = [
-  { nombre: 'Sede Centro',  direccion: 'Av. Corrientes 1124', dias: 'Lun, Mié y Vie', virtual: false },
-  { nombre: 'Sede Palermo', direccion: 'Av. Santa Fe 2450',   dias: 'Mar y Jue',      virtual: false },
-  { nombre: 'Teleconsulta', direccion: 'Atención virtual',    dias: 'Sábados',        virtual: true  },
-];
+function adaptarMedico(data) {
+  const especialidades = data.especialidades?.map((e) => e.nombre) || [];
+  const practicas = data.practicas?.map((p) => p.nombre) || [];
 
-const ESPECIALIDADES_MOCK = ['Dermatología', 'Clínica médica', 'Cosmetología'];
-const PRACTICAS_MOCK      = ['Consulta dermatológica', 'Control dermatológico', 'Consulta inicial'];
+  const sedes = (data.sedes || []).map((sede) => {
+    const disponibilidades = data.disponibilidades?.filter(
+      (d) => d.sede?.id === sede.id
+    ) || [];
 
-const AGENDA_SEMANAL_MOCK = [
-  { dia: 'Lunes',     horario: '09:00 a 13:00', sede: 'Sede Centro',  servicio: 'Dermatología' },
-  { dia: 'Martes',    horario: '14:00 a 18:00', sede: 'Sede Palermo', servicio: 'Clínica médica' },
-  { dia: 'Miércoles', horario: '09:00 a 13:00', sede: 'Sede Centro',  servicio: 'Consulta dermatológica' },
-  { dia: 'Jueves',    horario: '14:00 a 18:00', sede: 'Sede Palermo', servicio: 'Dermatología' },
-  { dia: 'Sábado',    horario: '09:00 a 12:00', sede: 'Teleconsulta', servicio: 'Seguimiento' },
-];
-
-
-export default function useHomeMedico() {
-  const HOY = useMemo(() => new Date().toLocaleDateString('es-AR'), []);
-
-  const turnosMedico = useMemo(
-    () => TURNOS_MOCK.filter((t) => t.medico.nombre === MEDICO_MOCK.nombre),
-    []
-  );
-
-  const turnosHoy = useMemo(
-    () => turnosMedico.filter((t) => t.fecha === HOY).slice(0, 3),
-    [turnosMedico, HOY]
-  );
-
-  const resumen = useMemo(() => {
-    const reservados = turnosMedico.filter(
-      (t) => t.estado === 'Confirmado' || t.estado === 'Pendiente'
-    ).length;
-    const proximo = turnosHoy[0];
     return {
-      disponibles: MEDICO_MOCK.turnosDisponibles,
-      reservados,
-      proximoTurno: proximo ? `Hoy, ${proximo.hora}` : 'Sin turnos',
+      nombre: sede.nombre,
+      direccion: sede.direccion,
+      dias: disponibilidades
+        .map((d) => DIAS[d.diaSemana] || d.diaSemana)
+        .join(', '),
+      virtual: false,
     };
-  }, [turnosMedico, turnosHoy]);
+  });
+
+  const agendaSemanal = (data.disponibilidades || []).map((d) => ({
+    dia: DIAS[d.diaSemana] || d.diaSemana,
+    horario: `${d.horaDesde} a ${d.horaHasta}`,
+    sede: d.sede?.nombre || '',
+    servicio: d.especialidad?.nombre || d.practica?.nombre || '',
+  }));
 
   return {
-    medico:        MEDICO_MOCK,
-    sedes:         SEDES_MOCK,
-    especialidades: ESPECIALIDADES_MOCK,
-    practicas:     PRACTICAS_MOCK,
-    agendaSemanal: AGENDA_SEMANAL_MOCK,
-    turnosHoy,
-    resumen,
+    medico: {
+      nombre: data.nombre,
+      matricula: data.matricula,
+      especialidades,
+      modalidad: 'Atención presencial',
+      email: data.usuario?.nombreUsuario || '',
+    },
+    sedes,
+    especialidades,
+    practicas,
+    agendaSemanal,
+    resumen: {
+      disponibles: data.disponibilidades?.length || 0,
+      reservados: 0,
+      proximoTurno: 'Sin turnos',
+    },
+    turnosHoy: [],
   };
 }
+
+export default function useHomeMedico() {
+  const { user } = useSession();
+  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+
+  const [estado, setEstado] = useState({
+    cargando: true,
+    error: null,
+    medico: null,
+    sedes: [],
+    especialidades: [],
+    practicas: [],
+    agendaSemanal: [],
+    turnosHoy: [],
+    resumen: {
+      disponibles: 0,
+      reservados: 0,
+      proximoTurno: 'Sin turnos',
+    },
+  });
+
+  useEffect(() => {
+    if (!usuarioId) {
+      setEstado((prev) => ({
+        ...prev,
+        cargando: false,
+        error: 'No se pudo cargar el perfil medico.',
+      }));
+      return;
+    }
+
+    getPerfilMedicoDeUsuario(usuarioId)
+      .then((perfilUsuario) => getMedicoPorId(perfilUsuario.perfilId))
+      .then((data) => {
+        setEstado({
+          cargando: false,
+          error: null,
+          ...adaptarMedico(data),
+        });
+      })
+      .catch((error) => {
+        console.error('Error al cargar el perfil medico:', error);
+        setEstado((prev) => ({
+          ...prev,
+          cargando: false,
+          error: 'No se pudo cargar el perfil medico.',
+        }));
+      });
+  }, [usuarioId]);
+
+  return estado;
+}
+
