@@ -2,18 +2,103 @@ import { useEffect, useState } from 'react';
 import { useSession } from '../contexts/SessionContext';
 import { getMedicoPorId } from '../api/medicos';
 import { getPerfilMedicoDeUsuario } from '../api/usuarios';
+import { obtenerTurnosMedico } from '../api/turnos';
+import { adaptarListaTurnos } from '../utils/adaptarTurno';
+import { esTurnoDeHoy } from '../utils/fechasTurnos';
 
 const DIAS = {
   LUNES: 'Lunes',
   MARTES: 'Martes',
-  MIERCOLES: 'Miércoles',
+  MIERCOLES: 'Miercoles',
   JUEVES: 'Jueves',
   VIERNES: 'Viernes',
-  SABADO: 'Sábado',
+  SABADO: 'Sabado',
   DOMINGO: 'Domingo',
 };
 
-function adaptarMedico(data) {
+
+
+//TAL VEZ PASARLO A BACK??? I ON KNOW
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+
+function fechaInicioDia(fecha) {
+  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+}
+
+function inicioSemana(fecha = new Date()) {
+  const inicio = fechaInicioDia(fecha);
+  const dia = inicio.getDay();
+  const distanciaAlLunes = dia === 0 ? -6 : 1 - dia;
+  inicio.setDate(inicio.getDate() + distanciaAlLunes);
+  return inicio;
+}
+
+function finSemana(fecha = new Date()) {
+  const fin = inicioSemana(fecha);
+  fin.setDate(fin.getDate() + 7);
+  return fin;
+}
+
+function fechaTurno(turno) {
+  if (turno.fechaHora) {
+    const fecha = new Date(turno.fechaHora);
+    if (!Number.isNaN(fecha.getTime())) return fecha;
+  }
+
+  if (!turno.fecha || !turno.hora) return null;
+
+  const [dia, mes, anio] = turno.fecha.split('/').map(Number);
+  const [hora, minutos] = turno.hora.split(':').map(Number);
+  if (!dia || !mes || !anio || Number.isNaN(hora) || Number.isNaN(minutos)) return null;
+
+  return new Date(anio, mes - 1, dia, hora, minutos);
+}
+
+function contarTurnosReservadosSemana(turnos, referencia = new Date()) {
+  const desde = inicioSemana(referencia);
+  const hasta = finSemana(referencia);
+
+  return turnos
+    .filter((turno) => turno.estado !== 'Cancelado')
+    .filter((turno) => {
+      const fecha = fechaTurno(turno);
+      return fecha && fecha >= desde && fecha < hasta;
+    }).length;
+}
+
+function esMismoDia(fechaA, fechaB) {
+  return (
+    fechaA.getFullYear() === fechaB.getFullYear() &&
+    fechaA.getMonth() === fechaB.getMonth() &&
+    fechaA.getDate() === fechaB.getDate()
+  );
+}
+
+function proximoTurnoTexto(turnos) {
+  const ahora = new Date();
+  const proximo = [...turnos]
+    .filter((item) => item.estado !== 'Cancelado')
+    .map((item) => ({ turno: item, fecha: fechaTurno(item) }))
+    .filter(({ fecha }) => fecha && fecha >= ahora)
+    .sort((a, b) => a.fecha - b.fecha)[0];
+
+  if (!proximo) return 'Sin turnos';
+
+  const { fecha, turno } = proximo;
+
+  if (esMismoDia(fecha, ahora)) return `HOY ${turno.hora}`;
+
+  const manana = new Date(ahora);
+  manana.setDate(manana.getDate() + 1);
+  if (esMismoDia(fecha, manana)) return `Manana ${turno.hora}`;
+
+  const dia = DIAS_CORTOS[fecha.getDay()];
+  const fechaTexto = `${String(fecha.getDate()).padStart(2, '0')}/${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+
+  return `${dia} ${fechaTexto} ${turno.hora}`;
+}
+
+function adaptarMedico(data, turnos = []) {
   const especialidades = data.especialidades?.map((e) => e.nombre) || [];
   const practicas = data.practicas?.map((p) => p.nombre) || [];
 
@@ -44,7 +129,7 @@ function adaptarMedico(data) {
       nombre: data.nombre,
       matricula: data.matricula,
       especialidades,
-      modalidad: 'Atención presencial',
+      modalidad: 'Atencion presencial',
       email: data.usuario?.nombreUsuario || '',
     },
     sedes,
@@ -52,11 +137,10 @@ function adaptarMedico(data) {
     practicas,
     agendaSemanal,
     resumen: {
-      disponibles: data.disponibilidades?.length || 0,
-      reservados: 0,
-      proximoTurno: 'Sin turnos',
+      reservados: contarTurnosReservadosSemana(turnos),
+      proximoTurno: proximoTurnoTexto(turnos),
     },
-    turnosHoy: [],
+    turnosHoy: turnos.filter(esTurnoDeHoy).slice(0, 4),
   };
 }
 
@@ -74,7 +158,6 @@ export default function useHomeMedico() {
     agendaSemanal: [],
     turnosHoy: [],
     resumen: {
-      disponibles: 0,
       reservados: 0,
       proximoTurno: 'Sin turnos',
     },
@@ -90,13 +173,17 @@ export default function useHomeMedico() {
       return;
     }
 
-    getPerfilMedicoDeUsuario(usuarioId)
-      .then((perfilUsuario) => getMedicoPorId(perfilUsuario.perfilId))
-      .then((data) => {
+    Promise.all([
+      getPerfilMedicoDeUsuario(usuarioId).then((perfilUsuario) =>
+        getMedicoPorId(perfilUsuario.perfilId)
+      ),
+      obtenerTurnosMedico(usuarioId, { estado: 'futuros' }).then(adaptarListaTurnos),
+    ])
+      .then(([data, turnos]) => {
         setEstado({
           cargando: false,
           error: null,
-          ...adaptarMedico(data),
+          ...adaptarMedico(data, turnos),
         });
       })
       .catch((error) => {
@@ -111,4 +198,3 @@ export default function useHomeMedico() {
 
   return estado;
 }
-

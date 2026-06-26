@@ -31,16 +31,22 @@ function formatearCosto(costo) {
 }
 
 function TurnoInfoMedico({ turno }) {
+  const paciente = turno.paciente || {};
+  const datosPaciente = [
+    paciente.dni ? `DNI ${paciente.dni}` : null,
+    paciente.edad ? `${paciente.edad} anos` : null,
+  ].filter(Boolean).join(' - ');
+  const cobertura = [
+    paciente.obraSocial,
+    paciente.plan,
+  ].filter(Boolean).join(' / ');
+
   return (
     <>
       <div className="turno-card__persona">
-        <h3>{turno.paciente.nombre}</h3>
-        <p>
-          DNI {turno.paciente.dni} · {turno.paciente.edad} años
-        </p>
-        <p>
-          {turno.paciente.obraSocial} / {turno.paciente.plan}
-        </p>
+        <h3>{paciente.nombre || 'Paciente'}</h3>
+        {datosPaciente && <p>{datosPaciente}</p>}
+        {cobertura && <p>{cobertura}</p>}
       </div>
 
       <div className="turno-card__info">
@@ -60,11 +66,12 @@ function TurnoInfoMedico({ turno }) {
 
 function TurnoInfoPaciente({ turno }) {
   const costoFormateado = formatearCosto(turno.costo);
+  const medico = turno.medico || {};
 
   return (
     <>
       <div className="turno-card__persona">
-        <h3>{turno.medico.nombre}</h3>
+        <h3>{medico.nombre || 'Medico'}</h3>
         <p>{turno.especialidad}</p>
       </div>
 
@@ -92,7 +99,15 @@ function TurnoInfoPaciente({ turno }) {
   );
 }
 
-function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, onConfirmarTurno, onFeedback }) {
+function TurnoActions({
+  variant,
+  turno,
+  onReprogramarTurno,
+  onMarcarRealizado,
+  onConfirmarTurno,
+  onCancelarTurno,
+  onFeedback,
+}) {
   const esMedico = variant === 'medico';
   const navigate = useNavigate();
   const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
@@ -109,11 +124,13 @@ function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, o
   };
 
   const handleConfirmarCancelar = () => {
-    console.log('Cancelar turno:', cancelModal.context?.id);
+    if (onCancelarTurno) {
+      onCancelarTurno(cancelModal.context?.id);
+      if (onFeedback) onFeedback('Turno cancelado exitosamente');
+    }
     cancelModal.closeModal();
   };
 
-  // Manejadores placeholder para las nuevas acciones
   const handleConfirmar = () => {
     if (onConfirmarTurno) {
       onConfirmarTurno(turno.id);
@@ -214,8 +231,8 @@ function TurnoActions({ variant, turno, onReprogramarTurno, onMarcarRealizado, o
         onClose={cancelModal.closeModal}
         onConfirm={handleConfirmarCancelar}
         title="Cancelar turno"
-        message="¿Estás seguro de que querés cancelar este turno?"
-        confirmLabel="Sí, cancelar"
+        message="Estas seguro de que queres cancelar este turno?"
+        confirmLabel="Si, cancelar"
         cancelLabel="Volver"
       />
 
@@ -236,6 +253,7 @@ export default function TurnoCard({
   onReprogramarTurno,
   onMarcarRealizado,
   onConfirmarTurno,
+  onCancelarTurno,
   onFeedback,
 }) {
   const esMedico = variant === 'medico';
@@ -265,6 +283,7 @@ export default function TurnoCard({
         onReprogramarTurno={onReprogramarTurno}
         onMarcarRealizado={onMarcarRealizado}
         onConfirmarTurno={onConfirmarTurno}
+        onCancelarTurno={onCancelarTurno}
         onFeedback={onFeedback}
       />
     </Card>

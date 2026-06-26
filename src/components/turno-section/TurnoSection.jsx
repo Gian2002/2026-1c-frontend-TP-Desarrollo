@@ -13,6 +13,7 @@ export default function TurnosSection({
   onReprogramarTurno,
   onMarcarRealizado,
   onConfirmarTurno,
+  onCancelarTurno,
   onFeedback,
 }) {
   return (
@@ -34,6 +35,7 @@ export default function TurnosSection({
               onReprogramarTurno={onReprogramarTurno}
               onMarcarRealizado={onMarcarRealizado}
               onConfirmarTurno={onConfirmarTurno}
+              onCancelarTurno={onCancelarTurno}
               onFeedback={onFeedback}
             />
           ))}

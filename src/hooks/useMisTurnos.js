@@ -1,6 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { TURNOS_MOCK } from '../mocks/turnosMock';
+import { useSession } from '../contexts/SessionContext';
+import {
+  aceptarTurno,
+  cancelarTurno,
+  obtenerTurnosMedico,
+  obtenerTurnosPaciente,
+  realizarTurno,
+} from '../api/turnos';
+import { adaptarListaTurnos, adaptarTurno } from '../utils/adaptarTurno';
 import { crearOptionsDesdeValores } from '../utils/options';
 import {
   convertirFechaInputAFechaTurno,
@@ -12,8 +20,41 @@ const FECHA_OPTIONS = [
   { value: '', label: 'Todas las fechas' },
 ];
 
-export default function useMisTurnos({ filtros }) {
-  const [turnos, setTurnos] = useState(TURNOS_MOCK);
+export default function useMisTurnos({ filtros, variant = 'paciente' }) {
+  const { user } = useSession();
+  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const esMedico = variant === 'medico';
+
+  const [turnos, setTurnos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!usuarioId) {
+      setTurnos([]);
+      setCargando(false);
+      setError('No se pudo cargar la agenda.');
+      return;
+    }
+
+    setCargando(true);
+    setError(null);
+
+    const obtenerTurnos = esMedico ? obtenerTurnosMedico : obtenerTurnosPaciente;
+
+    obtenerTurnos(usuarioId)
+      .then(adaptarListaTurnos)
+      .then((data) => {
+        setTurnos(data);
+        setCargando(false);
+      })
+      .catch((error) => {
+        console.error('Error al cargar turnos:', error);
+        setTurnos([]);
+        setCargando(false);
+        setError('No se pudieron cargar los turnos.');
+      });
+  }, [usuarioId, esMedico]);
 
   const reprogramarTurno = (turnoId, disponibilidad) => {
     if (!turnoId || !disponibilidad) return;
@@ -38,31 +79,46 @@ export default function useMisTurnos({ filtros }) {
   const marcarTurnoRealizado = (turnoId) => {
     if (!turnoId) return;
 
-    setTurnos((prev) =>
-      prev.map((turno) =>
-        turno.id === turnoId
-          ? {
-            ...turno,
-            estado: 'Realizado',
-          }
-          : turno
-      )
-    );
+    realizarTurno(turnoId, usuarioId)
+      .then((respuesta) => {
+        const turnoActualizado = adaptarTurno(respuesta.data);
+        setTurnos((prev) =>
+          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
+        );
+      })
+      .catch((error) => {
+        console.error('Error al marcar turno como realizado:', error);
+      });
   };
 
   const confirmarTurno = (turnoId) => {
     if (!turnoId) return;
 
-    setTurnos((prev) =>
-      prev.map((turno) =>
-        turno.id === turnoId
-          ? {
-            ...turno,
-            estado: 'Confirmado',
-          }
-          : turno
-      )
-    );
+    aceptarTurno(turnoId, usuarioId)
+      .then((respuesta) => {
+        const turnoActualizado = adaptarTurno(respuesta.data);
+        setTurnos((prev) =>
+          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
+        );
+      })
+      .catch((error) => {
+        console.error('Error al confirmar turno:', error);
+      });
+  };
+
+  const cancelarTurnoPorId = (turnoId) => {
+    if (!turnoId) return;
+
+    cancelarTurno(turnoId, { usuarioId })
+      .then((respuesta) => {
+        const turnoActualizado = adaptarTurno(respuesta.data);
+        setTurnos((prev) =>
+          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
+        );
+      })
+      .catch((error) => {
+        console.error('Error al cancelar turno:', error);
+      });
   };
 
   const turnosFiltrados = useMemo(() => {
@@ -132,8 +188,8 @@ export default function useMisTurnos({ filtros }) {
   }, [turnos]);
 
   return {
-    cargando: false,
-    error: null,
+    cargando,
+    error,
     turnos: turnosFiltrados,
     turnosHoy,
     turnosProximos,
@@ -144,5 +200,6 @@ export default function useMisTurnos({ filtros }) {
     reprogramarTurno,
     marcarTurnoRealizado,
     confirmarTurno,
+    cancelarTurno: cancelarTurnoPorId,
   };
 }

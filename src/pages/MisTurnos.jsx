@@ -61,7 +61,8 @@ export default function MisTurnos({ variant = 'paciente' }) {
     reprogramarTurno,
     marcarTurnoRealizado,
     confirmarTurno,
-  } = useMisTurnos({ filtros });
+    cancelarTurno,
+  } = useMisTurnos({ filtros, variant });
 
   const paginacionHoy = usePaginacion(
     turnosHoy,
@@ -127,6 +128,7 @@ export default function MisTurnos({ variant = 'paciente' }) {
               onReprogramarTurno={reprogramarTurno}
               onMarcarRealizado={marcarTurnoRealizado}
               onConfirmarTurno={confirmarTurno}
+              onCancelarTurno={cancelarTurno}
               onFeedback={handleToast}
             />
 
@@ -152,6 +154,7 @@ export default function MisTurnos({ variant = 'paciente' }) {
               onReprogramarTurno={reprogramarTurno}
               onMarcarRealizado={marcarTurnoRealizado}
               onConfirmarTurno={confirmarTurno}
+              onCancelarTurno={cancelarTurno}
               onFeedback={handleToast}
             />
 

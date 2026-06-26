@@ -19,3 +19,34 @@ export function buscarTurnosDisponibles(params) {
 export function reservarTurno(body) {
   return apiClient.post('/turnos', body).then((res) => res.data);
 }
+
+// GET /medicos/{usuarioId}/turnos 
+export function obtenerTurnosMedico(usuarioId, params) {
+  return apiClient
+    .get(`/medicos/${usuarioId}/turnos`, { params: limpiarParams(params) })
+    .then((res) => res.data);
+}
+
+export function obtenerTurnosPaciente(usuarioId, params) {
+  return apiClient
+    .get(`/pacientes/${usuarioId}/turnos`, { params: limpiarParams(params) })
+    .then((res) => res.data);
+}
+
+export function aceptarTurno(turnoId, usuarioId) {
+  return apiClient
+    .patch(`/turnos/${turnoId}/aceptar`, { usuarioId })
+    .then((res) => res.data);
+}
+
+export function realizarTurno(turnoId, usuarioId) {
+  return apiClient
+    .patch(`/turnos/${turnoId}/realizar`, { usuarioId })
+    .then((res) => res.data);
+}
+
+export function cancelarTurno(turnoId, { usuarioId, motivo } = {}) {
+  return apiClient
+    .patch(`/turnos/${turnoId}/cancelar`, { usuarioId, motivo })
+    .then((res) => res.data);
+}

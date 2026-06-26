@@ -20,9 +20,14 @@ function ResumenCard({ resumen }) {
     <Card className="home-medico__cat">
       <h3 className="sm-h3"><BarChart3 size={18} /> Resumen semanal</h3>
       <ul className="home-medico__resumen-list">
-        <li><span className="sm-muted">Turnos disponibles</span><strong>{resumen.disponibles}</strong></li>
-        <li><span className="sm-muted">Turnos reservados</span><strong>{resumen.reservados}</strong></li>
-        <li><span className="sm-muted">Próximo turno</span><strong>{resumen.proximoTurno}</strong></li>
+        <li>
+          <span className="sm-muted">Turnos reservados esta semana</span>
+          <strong>{resumen.reservados}</strong>
+        </li>
+        <li>
+          <span className="sm-muted">Proximo turno</span>
+          <strong>{resumen.proximoTurno}</strong>
+        </li>
       </ul>
     </Card>
   );
@@ -32,7 +37,7 @@ export default function ResumenCards({ especialidades, practicas, resumen }) {
   return (
     <div className="home-medico__cards-row">
       <CategoriaCard icon={Stethoscope} titulo="Especialidades" items={especialidades} />
-      <CategoriaCard icon={Activity}    titulo="Prácticas"       items={practicas} />
+      <CategoriaCard icon={Activity} titulo="Practicas" items={practicas} />
       <ResumenCard resumen={resumen} />
     </div>
   );
