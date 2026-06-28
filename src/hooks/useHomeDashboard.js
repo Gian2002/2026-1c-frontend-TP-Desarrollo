@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 import { TURNOS_MOCK } from '../mocks/turnosMock';
 import { COBERTURA_MOCK } from '../mocks/coberturaMock';
-import { NOTIFICACIONES_MOCK } from '../mocks/notificacionesMock';
+import { useSession } from '../contexts/SessionContext';
+import { getNotificacionesUsuario } from '../api/notificaciones';
 
 const PROXIMOS_EN_TABLA = 3;
 const NOTIFICACIONES_RECIENTES = 3;
@@ -17,8 +18,7 @@ function presentacionNotificacion(mensaje = '') {
   return { icono: 'bell', variant: 'info' };
 }
 
-// Adapta una notificación del mock (destinatarioRol/remitente/mensaje/fecha) al shape
-// presentacional que espera NotificacionItem.
+// Adapta una notificación de la DB al shape presentacional que espera NotificacionItem.
 function adaptarNotificacion(n) {
   const { icono, variant } = presentacionNotificacion(n.mensaje);
   return {
@@ -27,15 +27,47 @@ function adaptarNotificacion(n) {
     variant,
     leida: n.leida,
     titulo: n.mensaje,
-    detalle: n.remitente,
-    tiempo: n.fecha,
+    detalle: n.remitente ? `${n.remitente.nombre} ${n.remitente.apellido}` : 'Sistema',
+    tiempo: n.fechaHoraCreacion,
   };
 }
 
 // Dashboard del paciente: próximo turno + cobertura + próximos turnos + notificaciones.
 // Próximo turno y próximos turnos se derivan de TURNOS_MOCK (no se duplican datos).
 export default function useHomeDashboard() {
+  const { user } = useSession() || {};
   const [turnos, setTurnos] = useState(TURNOS_MOCK);
+  const [notificaciones, setNotificaciones] = useState([]);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    
+    if (!user?.id) {
+      if (isMounted) setCargando(false);
+      return;
+    }
+
+    setCargando(true);
+    getNotificacionesUsuario(user.id)
+      .then((data) => {
+        if (isMounted) {
+          const adaptadas = data
+            .slice(0, NOTIFICACIONES_RECIENTES)
+            .map(adaptarNotificacion);
+          setNotificaciones(adaptadas);
+          setCargando(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Error al obtener notificaciones:', err);
+        if (isMounted) setCargando(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id]);
 
   const turnosActivos = useMemo(
     () => turnos.filter((turno) => turno.estado !== 'Cancelado'),
@@ -58,14 +90,6 @@ export default function useHomeDashboard() {
     [turnosActivos]
   );
 
-  const notificaciones = useMemo(
-    () =>
-      NOTIFICACIONES_MOCK.filter((n) => n.destinatarioRol === 'paciente')
-        .slice(0, NOTIFICACIONES_RECIENTES)
-        .map(adaptarNotificacion),
-    []
-  );
-
   const cancelarTurno = (turnoId) => {
     setTurnos((prev) =>
       prev.map((turno) =>
@@ -75,7 +99,7 @@ export default function useHomeDashboard() {
   };
 
   return {
-    cargando: false,
+    cargando,
     error: null,
     proximoTurno,
     cobertura: COBERTURA_MOCK,
