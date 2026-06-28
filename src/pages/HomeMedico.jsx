@@ -15,6 +15,8 @@ import '../styles/pages/HomeMedico.css';
 export default function HomeMedico() {
   const navigate = useNavigate();
   const {
+    cargando,
+    error,
     medico,
     sedes,
     especialidades,
@@ -23,6 +25,32 @@ export default function HomeMedico() {
     turnosHoy,
     resumen,
   } = useHomeMedico();
+
+  if (cargando) {
+    return (
+      <main>
+        <PageHeader
+          title="Perfil del profesional"
+          subtitle="Consultá tu información, sedes de atención, especialidades y agenda del día."
+        />
+        <p className="sm-loading-text">Cargando perfil...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <PageHeader
+          title="Perfil del profesional"
+          subtitle="Consultá tu información, sedes de atención, especialidades y agenda del día."
+        />
+        <p className="sm-error-text">{error}</p>
+      </main>
+    );
+  }
+
+  if (!medico) return null;
 
   return (
     <main>

@@ -7,6 +7,22 @@ const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// Agrega el token en cada request automáticamente
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Si el backend responde 401 → redirige al login
+apiClient.interceptors.response.use(null, (error) => {
+  if (error.response?.status === 401) {
+    localStorage.removeItem('token');
+    window.location.href = '/login';
+  }
+  return Promise.reject(error);
+});
+
 // Normaliza el mensaje de error del backend ({ message }) para la UI.
 export function mensajeDeError(error, fallback = 'Ocurrió un error inesperado.') {
   return error?.response?.data?.message || error?.message || fallback;

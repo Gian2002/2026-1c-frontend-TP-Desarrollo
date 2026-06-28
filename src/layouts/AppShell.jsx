@@ -10,6 +10,7 @@ export default function AppShell({
   brand,
   user,
   variant,
+  onLogout,
   contentClassName = '',
 }) {
   const navigate = useNavigate();
@@ -23,8 +24,7 @@ export default function AppShell({
   };
 
   const handleLogout = () => {
-    // Mock logout: volvés a la pantalla de login.
-    // En una app real también limpiarías auth/token en storage o contexto.
+    if (onLogout) onLogout();  // limpia el token y el contexto
     navigate('/login');
   };
 

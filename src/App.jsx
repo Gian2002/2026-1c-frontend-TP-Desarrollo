@@ -1,12 +1,11 @@
 import { Routes, Route } from 'react-router-dom';
+import { SessionProvider } from './contexts/SessionContext';
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { useSession } from './contexts/SessionContext';
 
 import AppShell from './layouts/AppShell';
-import {
-  patientNav,
-  providerNav,
-  demoPatientUser,
-  demoProviderUser,
-} from './config/nav';
+import { patientNav, providerNav } from './config/nav';
+
 
 import LandingPage from './pages/LandingPage';
 import HomePaciente from './pages/HomePaciente';
@@ -20,30 +19,26 @@ import RegisterPage from './pages/RegisterPage';
 import HomeMedico from './pages/HomeMedico';
 import DisponibilidadYServicios from './pages/DisponibilidadYServicios';
 
-export default function App() {
-  return (
+function AppRoutes() {
+  const { user, logout } = useSession();
+
+    const userParaShell = user ? {
+    name: user.nombre,
+    bg: '#F3C6CD',
+    fg: '#B0344A',
+  } : null;
+  
+return (
     <Routes>
-      {/* Página pública / landing */}
       <Route index element={<LandingPage />} />
-
-      {/* Página pública / login */}
       <Route path="login" element={<LoginPage />} />
-
-      {/* Página pública / register */}
       <Route path="registro" element={<RegisterPage />} />
 
-      {/* Portal del paciente */}
-      <Route
-        path="paciente"
-        element={
-          <AppShell
-            nav={patientNav}
-            role="Portal del paciente"
-            user={demoPatientUser}
-            variant="paciente"
-          />
-        }
-      >
+      <Route path="paciente" element={
+        <ProtectedRoute rolRequerido="paciente">
+          <AppShell nav={patientNav} role="Portal del paciente" variant="paciente" user={userParaShell} onLogout={logout} />
+        </ProtectedRoute>
+      }>
         <Route path="home" element={<HomePaciente />} />
         <Route path="buscar" element={<BuscarTurnosAsistente />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
@@ -51,18 +46,11 @@ export default function App() {
         <Route path="perfil" element={<MiPerfilPaciente />} />
       </Route>
 
-      {/* Portal del médico */}
-      <Route
-        path="medico"
-        element={
-          <AppShell
-            nav={providerNav}
-            role="Portal del médico"
-            user={demoProviderUser}
-            variant="medico"
-          />
-        }
-      >
+      <Route path="medico" element={
+        <ProtectedRoute rolRequerido="medico">
+          <AppShell nav={providerNav} role="Portal del médico" variant="medico" user={userParaShell} onLogout={logout} />
+        </ProtectedRoute>
+      }>
         <Route path="home" element={<HomeMedico />} />
         <Route path="turnos" element={<MisTurnos variant="medico" />} />
         <Route path="disponibilidad" element={<DisponibilidadYServicios />} />
@@ -70,5 +58,13 @@ export default function App() {
         <Route path="notificaciones" element={<Notificaciones variant="medico" />} />
       </Route>
     </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <SessionProvider>
+      <AppRoutes />
+    </SessionProvider>
   );
 }
