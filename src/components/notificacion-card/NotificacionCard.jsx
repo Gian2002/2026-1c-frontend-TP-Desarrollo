@@ -5,7 +5,7 @@ import Button from '../button/Button';
 import './NotificacionCard.css';
 
 export default function NotificacionCard({ notificacion, onMarcarLeida }) {
-  const { id, remitente, mensaje, leida, fecha } = notificacion;
+  const { id, mensaje, leida, fecha } = notificacion;
 
   return (
     <Card className={`notificacion-card ${!leida ? 'notificacion-card--nueva' : ''}`}>
@@ -15,10 +15,9 @@ export default function NotificacionCard({ notificacion, onMarcarLeida }) {
       
       <div className="notificacion-card__content">
         <div className="notificacion-card__header">
-          <strong>{remitente}</strong>
+          <strong className="notificacion-card__mensaje">{mensaje}</strong>
           <span className="notificacion-card__fecha">{fecha}</span>
         </div>
-        <p className="notificacion-card__mensaje">{mensaje}</p>
       </div>
 
       {!leida && (
