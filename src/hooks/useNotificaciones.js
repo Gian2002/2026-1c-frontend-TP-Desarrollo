@@ -47,6 +47,7 @@ export default function useNotificaciones({ rol }) {
               fecha: fechaFormateada,
               leida: n.leida,
               remitente: remitenteNombre,
+              turnoId: n.turnoId,
             };
           });
           setNotificaciones(adaptadas);

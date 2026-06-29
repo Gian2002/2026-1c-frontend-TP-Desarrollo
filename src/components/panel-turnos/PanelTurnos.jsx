@@ -2,11 +2,13 @@ import Card from '../card/Card';
 import Icon from '../icon/Icon';
 import SearchInput from '../form/SearchInput';
 import Pill from '../pill/Pill';
+import Paginacion from '../paginacion/Paginacion';
 import usePaginacion from '../../hooks/usePaginacion';
 import Input from '../form/Input';
+import { formatearCostoTurno } from '../../utils/formato';
 import './PanelTurnos.css';
 
-const FILTROS_ESTADO = ['Todos', 'Confirmado', 'Realizado', 'Cancelado'];
+const FILTROS_ESTADO = ['Todos', 'Pendiente', 'Confirmado', 'Realizado', 'Cancelado'];
 const TURNOS_POR_PAGINA = 7;
 
 export default function PanelTurnos({
@@ -91,6 +93,7 @@ export default function PanelTurnos({
               <th scope="col">Profesional</th>
               <th scope="col">Servicio</th>
               <th scope="col">Sede / modalidad</th>
+              <th scope="col">Costo</th>
               <th scope="col">Estado</th>
             </tr>
           </thead>
@@ -98,7 +101,7 @@ export default function PanelTurnos({
           <tbody>
             {cargando && (
               <tr>
-                <td colSpan="5" className="historial-turnos__empty">
+                <td colSpan="6" className="historial-turnos__empty">
                   Cargando historial...
                 </td>
               </tr>
@@ -106,7 +109,7 @@ export default function PanelTurnos({
 
             {!cargando && turnos.length === 0 && (
               <tr>
-                <td colSpan="5" className="historial-turnos__empty">
+                <td colSpan="6" className="historial-turnos__empty">
                   No se encontraron turnos con esos filtros.
                 </td>
               </tr>
@@ -126,6 +129,8 @@ export default function PanelTurnos({
                   <td>{turno.servicio}</td>
                   <td>{turno.sede}</td>
 
+                  <td>{formatearCostoTurno(turno.costo) || '—'}</td>
+
                   <td>
                     <EstadoTurnoPill estado={turno.estado} />
                   </td>
@@ -135,36 +140,13 @@ export default function PanelTurnos({
         </table>
       </div>
 
-      {!cargando && turnos.length > TURNOS_POR_PAGINA && (
-        <nav className="historial-turnos__pagination" aria-label="Paginación del historial">
-          <span aria-live="polite">
-            Página {paginaActual} de {totalPaginas}
-          </span>
-
-          <div className="historial-turnos__pagination-actions">
-            <button
-              type="button"
-              className="historial-turnos__pagination-btn"
-              onClick={irPaginaAnterior}
-              disabled={paginaActual === 1}
-              aria-label="Página anterior"
-              title="Página anterior"
-            >
-              <Icon name="chevronLeft" size={18} />
-            </button>
-
-            <button
-              type="button"
-              className="historial-turnos__pagination-btn"
-              onClick={irPaginaSiguiente}
-              disabled={paginaActual === totalPaginas}
-              aria-label="Página siguiente"
-              title="Página siguiente"
-            >
-              <Icon name="chevronRight" size={18} />
-            </button>
-          </div>
-        </nav>
+      {!cargando && (
+        <Paginacion
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          onAnterior={irPaginaAnterior}
+          onSiguiente={irPaginaSiguiente}
+        />
       )}
     </Card>
   );
@@ -172,6 +154,7 @@ export default function PanelTurnos({
 
 function EstadoTurnoPill({ estado }) {
   const variantByEstado = {
+    Pendiente: 'warning',
     Confirmado: 'info',
     Realizado: 'success',
     Cancelado: 'danger',

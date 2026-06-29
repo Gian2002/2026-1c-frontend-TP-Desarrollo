@@ -25,14 +25,9 @@
 }
 
 .turnos-section__list {
-  --turno-card-height: 124px;
-  --turno-gap: 12px;
-
   display: flex;
   flex-direction: column;
-  gap: var(--turno-gap);
-
-  min-height: calc((var(--turno-card-height) * 3) + (var(--turno-gap) * 4));
+  gap: 12px;
 }
 
 .turnos-empty {

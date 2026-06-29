@@ -20,6 +20,11 @@ export function reservarTurno(body) {
   return apiClient.post('/turnos', body).then((res) => res.data);
 }
 
+// GET /turnos/:id → detalle del turno (incluye costo, que el listado no trae)
+export function getTurnoPorId(turnoId) {
+  return apiClient.get(`/turnos/${turnoId}`).then((res) => res.data);
+}
+
 // GET /medicos/{usuarioId}/turnos 
 export function obtenerTurnosMedico(usuarioId, params) {
   return apiClient
@@ -48,5 +53,12 @@ export function realizarTurno(turnoId, usuarioId) {
 export function cancelarTurno(turnoId, { usuarioId, motivo } = {}) {
   return apiClient
     .patch(`/turnos/${turnoId}/cancelar`, { usuarioId, motivo })
+    .then((res) => res.data);
+}
+
+// PATCH /turnos/:id/reprogramar → { message, data }. nuevaFechaHora debe coincidir con un slot disponible.
+export function reprogramarTurno(turnoId, { usuarioId, nuevaFechaHora, motivo } = {}) {
+  return apiClient
+    .patch(`/turnos/${turnoId}/reprogramar`, { usuarioId, nuevaFechaHora, motivo })
     .then((res) => res.data);
 }

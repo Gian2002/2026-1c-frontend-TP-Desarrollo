@@ -29,7 +29,6 @@ const handleLogin = () => {
       .then(({ token }) => {
       login(token);
       const payload = jwtDecode(token);
-      console.log(payload);
       if (payload.rol === 'paciente') navigate('/paciente/home');
       else navigate('/medico/home');
   })

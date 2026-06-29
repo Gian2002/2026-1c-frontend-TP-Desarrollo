@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import PageHeader from '../components/page-header/PageHeader';
 import Button from '../components/button/Button';
 import Card from '../components/card/Card';
 import NotificacionCard from '../components/notificacion-card/NotificacionCard';
+import TurnoDetalleModal from '../components/modals/turno-detalle-modal/TurnoDetalleModal';
+import Paginacion from '../components/paginacion/Paginacion';
 import '../styles/pages/Notificaciones.css';
 
 export default function Notificaciones({ variant = 'paciente' }) {
-  const { 
-    notificaciones, 
-    cargando, 
+  const {
+    notificaciones,
+    cargando,
     marcarComoLeida,
     page,
     setPage,
@@ -16,6 +19,8 @@ export default function Notificaciones({ variant = 'paciente' }) {
     tipoFiltro,
     setTipoFiltro
   } = useOutletContext();
+
+  const [detalleTurnoId, setDetalleTurnoId] = useState(null);
 
   const handleTabChange = (tipo) => {
     if (tipo !== tipoFiltro) {
@@ -61,26 +66,16 @@ export default function Notificaciones({ variant = 'paciente' }) {
                   key={notif.id}
                   notificacion={notif}
                   onMarcarLeida={marcarComoLeida}
+                  onVerDetalle={(turnoId) => setDetalleTurnoId(turnoId)}
                 />
               ))}
               
-              <div className="notificaciones-pagination" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-                <Button 
-                  variant="outline" 
-                  disabled={page === 1}
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                >
-                  Anterior
-                </Button>
-                <span>Página {page} de {totalPages}</span>
-                <Button 
-                  variant="outline" 
-                  disabled={page >= totalPages}
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                >
-                  Siguiente
-                </Button>
-              </div>
+              <Paginacion
+                paginaActual={page}
+                totalPaginas={totalPages}
+                onAnterior={() => setPage((p) => Math.max(1, p - 1))}
+                onSiguiente={() => setPage((p) => Math.min(totalPages, p + 1))}
+              />
             </>
           ) : (
             <Card className="notificaciones-empty">
@@ -91,6 +86,13 @@ export default function Notificaciones({ variant = 'paciente' }) {
           )}
         </div>
       </div>
+
+      <TurnoDetalleModal
+        open={Boolean(detalleTurnoId)}
+        onClose={() => setDetalleTurnoId(null)}
+        turnoId={detalleTurnoId}
+        variant={variant}
+      />
     </div>
   );
 }

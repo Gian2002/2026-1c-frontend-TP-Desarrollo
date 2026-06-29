@@ -33,11 +33,11 @@ export default function CoberturaCard({
 
         <dt>Estado:</dt>
         <dd>
-          <Pill variant="success">{cobertura.estado}</Pill>
+          <Pill variant={cobertura.estado === 'Activa' ? 'success' : 'warning'}>
+            {cobertura.estado}
+          </Pill>
         </dd>
 
-        <dt>Última actualización:</dt>
-        <dd>{cobertura.ultimaActualizacion}</dd>
       </dl>
 
       <Button

@@ -2,8 +2,8 @@ import Icon from '../icon/Icon';
 
 import './NotificacionItem.css';
 
-export default function NotificacionItem({ notificacion }) {
-  const { icono, variant, leida, titulo, detalle, tiempo } = notificacion;
+export default function NotificacionItem({ notificacion, onVerDetalle }) {
+  const { icono, variant, leida, titulo, tiempo, turnoId } = notificacion;
 
   return (
     <div className="home-nrow">
@@ -20,14 +20,19 @@ export default function NotificacionItem({ notificacion }) {
           )}
           {titulo}
         </b>
-        <p>{detalle}</p>
       </div>
 
       <div className="home-nrow__time">{tiempo}</div>
 
-      <button type="button" className="home-nrow__action">
-        Ver detalles<span className="sr-only"> de {titulo}</span>
-      </button>
+      {turnoId && onVerDetalle && (
+        <button
+          type="button"
+          className="home-nrow__action"
+          onClick={() => onVerDetalle(turnoId)}
+        >
+          Ver turno<span className="sr-only"> del turno</span>
+        </button>
+      )}
     </div>
   );
 }

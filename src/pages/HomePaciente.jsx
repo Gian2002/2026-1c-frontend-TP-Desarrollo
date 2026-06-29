@@ -1,21 +1,20 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 import PageHeader from '../components/page-header/PageHeader';
-import Button from '../components/button/Button';
 import Card from '../components/card/Card';
-import Icon from '../components/icon/Icon';
-import ConfirmModal from '../components/modals/confirm-modal/ConfirmModal';
+import ToastMessage from '../components/toast-message/ToastMessage';
+import CancelarTurnoModal from '../components/modals/cancelar-turno-modal/CancelarTurnoModal';
 import ReprogramarModal from '../components/modals/reprogramar-modal/ReprogramarModal';
+import TurnoDetalleModal from '../components/modals/turno-detalle-modal/TurnoDetalleModal';
 import useConfirmModal from '../hooks/useConfirmModal';
 
 import ProximoTurnoCard from '../components/home/ProximoTurnoCard';
 import CoberturaCard from '../components/home/CoberturaCard';
 import QuickActionCard from '../components/home/QuickActionCard';
-import TablaProximosTurnos from '../components/home/TablaProximosTurnos';
 import NotificacionItem from '../components/home/NotificacionItem';
 
 import useHomeDashboard from '../hooks/useHomeDashboard';
+import { useSession } from '../contexts/SessionContext';
 
 import '../styles/pages/HomePaciente.css';
 
@@ -40,7 +39,6 @@ const QUICK_ACTIONS = [
     texto: 'Revisá mensajes importantes y recordatorios.',
     accion: 'Ver notificaciones',
     to: '/paciente/notificaciones',
-    badge: 2,
   },
   {
     icon: 'user',
@@ -52,37 +50,38 @@ const QUICK_ACTIONS = [
 ];
 
 export default function HomePaciente() {
-  const navigate = useNavigate();
+  const { user } = useSession() || {};
   const [isReprogramarOpen, setIsReprogramarOpen] = useState(false);
+  const [detalleTurnoId, setDetalleTurnoId] = useState(null);
+  const [toast, setToast] = useState('');
   const cancelModal = useConfirmModal();
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(''), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
   const {
     cargando,
     error,
     proximoTurno,
     cobertura,
-    proximosTurnos,
     notificaciones,
     cancelarTurno,
+    reprogramarTurno,
   } = useHomeDashboard();
 
   return (
     <div className="home">
+      {toast && <ToastMessage message={toast} />}
       <PageHeader
         title={
           <>
-            Hola, Juan <span className="home-wave" aria-hidden="true">👋</span>
+            Hola, {user?.nombre || 'paciente'}{' '}
+            <span className="home-wave" aria-hidden="true">👋</span>
           </>
         }
         subtitle="Gestioná tus turnos, revisá tu cobertura y encontrá profesionales disponibles."
-        actions={
-          <Button
-            variant="primary"
-            iconLeft="search"
-            onClick={() => navigate('/paciente/buscar')}
-          >
-            Buscar nuevo turno
-          </Button>
-        }
       />
 
       {cargando && (
@@ -114,14 +113,9 @@ export default function HomePaciente() {
             ))}
           </div>
 
-          <TablaProximosTurnos turnos={proximosTurnos} />
-
           <Card className="home-tcard">
             <div className="home-tcard__head">
               <div className="home-sec-title">Notificaciones recientes</div>
-              <Link to="/paciente/notificaciones" className="home-link">
-                Ver todas <Icon name="arrowRight" size={14} />
-              </Link>
             </div>
 
             <div className="home-notif">
@@ -129,6 +123,7 @@ export default function HomePaciente() {
                 <NotificacionItem
                   key={notificacion.id}
                   notificacion={notificacion}
+                  onVerDetalle={(turnoId) => setDetalleTurnoId(turnoId)}
                 />
               ))}
             </div>
@@ -138,22 +133,30 @@ export default function HomePaciente() {
             open={isReprogramarOpen}
             onClose={() => setIsReprogramarOpen(false)}
             turno={proximoTurno}
-            onConfirmarReprogramacion={() => setIsReprogramarOpen(false)}
+            onConfirmar={(nuevaFechaHora) =>
+              reprogramarTurno(proximoTurno?.id, nuevaFechaHora).then((res) => {
+                setToast('Turno reprogramado exitosamente');
+                return res;
+              })
+            }
           />
 
-          <ConfirmModal
+          <CancelarTurnoModal
             open={cancelModal.isOpen}
             onClose={cancelModal.closeModal}
-            onConfirm={() => {
-              if (cancelModal.context?.id) {
-                cancelarTurno(cancelModal.context.id);
-              }
-              cancelModal.closeModal();
-            }}
-            title="Cancelar turno"
-            message="¿Estás seguro de que querés cancelar este turno?"
-            confirmLabel="Sí, cancelar"
-            cancelLabel="Volver"
+            onConfirmar={(motivo) =>
+              cancelarTurno(cancelModal.context?.id, motivo).then((res) => {
+                setToast('Turno cancelado exitosamente');
+                return res;
+              })
+            }
+          />
+
+          <TurnoDetalleModal
+            open={Boolean(detalleTurnoId)}
+            onClose={() => setDetalleTurnoId(null)}
+            turnoId={detalleTurnoId}
+            variant="paciente"
           />
         </>
       )}

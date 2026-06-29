@@ -9,6 +9,15 @@ export function formatearCosto(costo) {
   });
 }
 
+// Costo de un turno: 0 = totalmente cubierto por el plan ("Sin costo");
+// null/undefined = desconocido (devuelve null para no mostrar nada).
+export function formatearCostoTurno(costo) {
+  if (costo === 0) return 'Sin costo';
+  if (costo === null || costo === undefined) return null;
+
+  return formatearCosto(costo);
+}
+
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 // Las fechas del backend vienen en UTC (ISO con Z); la disponibilidad médica también se

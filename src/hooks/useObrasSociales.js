@@ -1,8 +1,28 @@
-import { useMemo } from 'react';
-import { obrasSocialesMock } from '../mocks/obraSocialesMock';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { getObrasSociales } from '../api/catalogos';
+
+// Obras sociales del backend con sus planes. Devuelve opciones listas para los <Select>
+// (value = id, label = nombre) y helpers para resolver planes por obra social.
 export default function useObrasSociales() {
-  const obrasSociales = obrasSocialesMock;
+  const [obrasSociales, setObrasSociales] = useState([]);
+
+  useEffect(() => {
+    let activo = true;
+
+    getObrasSociales()
+      .then((data) => {
+        if (activo) setObrasSociales(Array.isArray(data) ? data : []);
+      })
+      .catch((error) => {
+        console.error('No se pudieron cargar las obras sociales:', error);
+        if (activo) setObrasSociales([]);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   const obrasSocialesOptions = useMemo(
     () =>
@@ -13,19 +33,23 @@ export default function useObrasSociales() {
     [obrasSociales]
   );
 
-  const getObraSocialById = (id) =>
-    obrasSociales.find((obraSocial) => obraSocial.id === id);
+  const getObraSocialById = useCallback(
+    (id) => obrasSociales.find((obraSocial) => obraSocial.id === id),
+    [obrasSociales]
+  );
 
-  const getPlanesByObraSocialId = (id) => {
-    const obraSocial = getObraSocialById(id);
+  const getPlanesByObraSocialId = useCallback(
+    (id) => {
+      const obraSocial = getObraSocialById(id);
+      if (!obraSocial) return [];
 
-    if (!obraSocial) return [];
-
-    return obraSocial.planes.map((plan) => ({
-      value: plan,
-      label: plan,
-    }));
-  };
+      return (obraSocial.planes || []).map((plan) => ({
+        value: plan.id,
+        label: plan.nombre,
+      }));
+    },
+    [getObraSocialById]
+  );
 
   return {
     obrasSociales,

@@ -7,18 +7,43 @@ import {
   obtenerTurnosMedico,
   obtenerTurnosPaciente,
   realizarTurno,
+  reprogramarTurno as reprogramarTurnoApi,
 } from '../api/turnos';
 import { adaptarListaTurnos, adaptarTurno } from '../utils/adaptarTurno';
 import { crearOptionsDesdeValores } from '../utils/options';
 import {
   convertirFechaInputAFechaTurno,
   esTurnoDeHoy,
+  esTurnoPasado,
+  parseFechaHoraTurno,
 } from '../utils/fechasTurnos';
 
 //input type="date"
 const FECHA_OPTIONS = [
   { value: '', label: 'Todas las fechas' },
 ];
+
+function ordenarPorFechaHora(lista) {
+  return [...lista].sort((a, b) => {
+    const fa = parseFechaHoraTurno(a);
+    const fb = parseFechaHoraTurno(b);
+    return (fa ? fa.getTime() : 0) - (fb ? fb.getTime() : 0);
+  });
+}
+
+// Regla única de visibilidad: qué turnos se listan según el variant.
+// (De esto salen tanto las secciones como las opciones de los filtros, así el
+// selector de estado nunca ofrece un estado que el usuario no puede llegar a ver.)
+function esTurnoVisible(turno, esMedico) {
+  const hoy = esTurnoDeHoy(turno);
+  const pasado = esTurnoPasado(turno);
+  // Los turnos de días pasados no se listan en ninguno de los dos portales.
+  if (!hoy && pasado) return false;
+  // El médico ve los de hoy (aunque ya hayan pasado) para poder marcarlos "Realizado".
+  if (esMedico) return true;
+  // El paciente no ve cancelados ni turnos de hoy ya vencidos.
+  return turno.estado !== 'Cancelado' && !pasado;
+}
 
 export default function useMisTurnos({ filtros, variant = 'paciente' }) {
   const { user } = useSession();
@@ -56,24 +81,17 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
       });
   }, [usuarioId, esMedico]);
 
-  const reprogramarTurno = (turnoId, disponibilidad) => {
-    if (!turnoId || !disponibilidad) return;
+  const reprogramarTurno = (turnoId, nuevaFechaHora, motivo = 'Reprogramación de turno') => {
+    if (!turnoId || !nuevaFechaHora) return Promise.resolve();
 
-    const [fecha, hora] = disponibilidad.split(' - ');
-    if (!fecha || !hora) return;
-
-    setTurnos((prev) =>
-      prev.map((turno) =>
-        turno.id === turnoId
-          ? {
-            ...turno,
-            fecha,
-            hora,
-            estado: 'Confirmado',
-          }
-          : turno
-      )
-    );
+    // Pega al backend y propaga el error para que el modal lo muestre inline.
+    return reprogramarTurnoApi(turnoId, { usuarioId, nuevaFechaHora, motivo })
+      .then((respuesta) => {
+        const turnoActualizado = adaptarTurno(respuesta.data);
+        setTurnos((prev) =>
+          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
+        );
+      });
   };
 
   const marcarTurnoRealizado = (turnoId) => {
@@ -106,18 +124,16 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
       });
   };
 
-  const cancelarTurnoPorId = (turnoId) => {
-    if (!turnoId) return;
+  const cancelarTurnoPorId = (turnoId, motivo) => {
+    if (!turnoId) return Promise.resolve();
 
-    cancelarTurno(turnoId, { usuarioId })
+    // Devolvemos la promesa y dejamos propagar el error para que el modal lo muestre.
+    return cancelarTurno(turnoId, { usuarioId, motivo })
       .then((respuesta) => {
         const turnoActualizado = adaptarTurno(respuesta.data);
         setTurnos((prev) =>
           prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
         );
-      })
-      .catch((error) => {
-        console.error('Error al cancelar turno:', error);
       });
   };
 
@@ -159,33 +175,46 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
   }, [turnos, filtros]);
 
   const turnosHoy = useMemo(() => {
-    return turnosFiltrados.filter((turno) => esTurnoDeHoy(turno));
-  }, [turnosFiltrados]);
+    const visibles = turnosFiltrados.filter(
+      (turno) => esTurnoVisible(turno, esMedico) && esTurnoDeHoy(turno)
+    );
+    return ordenarPorFechaHora(visibles);
+  }, [turnosFiltrados, esMedico]);
 
   const turnosProximos = useMemo(() => {
-    return turnosFiltrados.filter((turno) => !esTurnoDeHoy(turno));
-  }, [turnosFiltrados]);
+    const visibles = turnosFiltrados.filter(
+      (turno) => esTurnoVisible(turno, esMedico) && !esTurnoDeHoy(turno)
+    );
+    return ordenarPorFechaHora(visibles);
+  }, [turnosFiltrados, esMedico]);
+
+  // Las opciones de los filtros salen de los turnos visibles (no de los crudos),
+  // así no se ofrecen estados/sedes/especialidades que el usuario no puede ver.
+  const turnosVisibles = useMemo(
+    () => turnos.filter((turno) => esTurnoVisible(turno, esMedico)),
+    [turnos, esMedico]
+  );
 
   const estadoOptions = useMemo(() => {
     return crearOptionsDesdeValores(
-      turnos.map((turno) => turno.estado),
+      turnosVisibles.map((turno) => turno.estado),
       'Todos los estados'
     );
-  }, [turnos]);
+  }, [turnosVisibles]);
 
   const sedeOptions = useMemo(() => {
     return crearOptionsDesdeValores(
-      turnos.map((turno) => turno.sede),
+      turnosVisibles.map((turno) => turno.sede),
       'Todas las sedes'
     );
-  }, [turnos]);
+  }, [turnosVisibles]);
 
   const especialidadOptions = useMemo(() => {
     return crearOptionsDesdeValores(
-      turnos.map((turno) => turno.especialidad),
+      turnosVisibles.map((turno) => turno.especialidad),
       'Todas las especialidades'
     );
-  }, [turnos]);
+  }, [turnosVisibles]);
 
   return {
     cargando,

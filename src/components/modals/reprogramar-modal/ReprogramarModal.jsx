@@ -2,36 +2,84 @@ import { useEffect, useState } from 'react';
 
 import Modal from '../modal/Modal';
 import Button from '../../button/Button';
+import { getTurnoPorId, buscarTurnosDisponibles } from '../../../api/turnos';
+import { mensajeDeError } from '../../../api/client';
+import { formatearFechaHora } from '../../../utils/formato';
 
 import './ReprogramarModal.css';
 
-const DISPONIBILIDADES = [
-  '05/06/2026 - 10:00',
-  '06/06/2026 - 15:30',
-  '07/06/2026 - 09:15',
-  '10/06/2026 - 12:45',
-];
-
+// Trae los horarios disponibles reales del médico/servicio del turno y reprograma contra el backend.
+// `onConfirmar(nuevaFechaHora)` debe devolver una promesa: si resuelve, cierra; si falla, muestra el error.
 export default function ReprogramarModal({
   open,
   onClose,
   turno,
   variant = 'paciente',
-  onConfirmarReprogramacion,
+  onConfirmar,
 }) {
-  const [seleccion, setSeleccion] = useState(DISPONIBILIDADES[0]);
+  const [slots, setSlots] = useState([]);
+  const [cargandoSlots, setCargandoSlots] = useState(false);
+  const [errorSlots, setErrorSlots] = useState(null);
+  const [seleccion, setSeleccion] = useState('');
+  const [confirmando, setConfirmando] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (open) {
-      setSeleccion(DISPONIBILIDADES[0]);
-    }
-  }, [open]);
+    if (!open || !turno?.id) return undefined;
 
-  const medicoNombre = turno?.medico?.nombre || 'Profesional';
+    let activo = true;
+    setCargandoSlots(true);
+    setErrorSlots(null);
+    setError(null);
+    setSeleccion('');
+    setSlots([]);
+
+    // Detalle del turno → ids reales (la lista trae especialidad/práctica/sede como nombres).
+    getTurnoPorId(turno.id)
+      .then((detalle) => {
+        const params = {
+          pacienteId: detalle.paciente?.id,
+          medicoId: detalle.medico?.id,
+          sedeId: detalle.sede?.id,
+          pageSize: 50,
+        };
+        if (detalle.especialidad?.id) params.especialidadId = detalle.especialidad.id;
+        else if (detalle.practica?.id) params.practicaId = detalle.practica.id;
+
+        return buscarTurnosDisponibles(params);
+      })
+      .then((data) => {
+        if (!activo) return;
+        setSlots(data?.resultados || []);
+        setCargandoSlots(false);
+      })
+      .catch((e) => {
+        if (!activo) return;
+        setErrorSlots(mensajeDeError(e, 'No se pudieron cargar los horarios disponibles.'));
+        setCargandoSlots(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [open, turno?.id]);
 
   const handleConfirmar = () => {
-    onConfirmarReprogramacion?.(seleccion);
+    if (!seleccion) return;
+    setConfirmando(true);
+    setError(null);
+    Promise.resolve(onConfirmar(seleccion))
+      .then(() => {
+        setConfirmando(false);
+        onClose();
+      })
+      .catch((e) => {
+        setConfirmando(false);
+        setError(mensajeDeError(e, 'No se pudo reprogramar el turno.'));
+      });
   };
+
+  const medicoNombre = turno?.medico?.nombre || 'el profesional';
 
   return (
     <Modal
@@ -41,40 +89,62 @@ export default function ReprogramarModal({
       width={520}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose} disabled={confirmando}>
             Cancelar
           </Button>
-          <Button variant="primary" onClick={handleConfirmar}>
-            Confirmar nuevo turno
+          <Button
+            variant="primary"
+            onClick={handleConfirmar}
+            disabled={confirmando || !seleccion}
+          >
+            {confirmando ? 'Reprogramando...' : 'Confirmar nuevo turno'}
           </Button>
         </>
       }
     >
       <p className="reprogramar-modal__intro">
         {variant === 'medico'
-          ? 'Selecciona otra de tus disponibilidades'
-          : `Selecciona una nueva disponibilidad de ${medicoNombre}.`}
+          ? 'Elegí otro de tus horarios disponibles.'
+          : `Elegí un nuevo horario disponible de ${medicoNombre}.`}
       </p>
 
-      <div className="reprogramar-modal__options">
-        {DISPONIBILIDADES.map((disponibilidad) => (
-          <label
-            key={disponibilidad}
-            className={`reprogramar-modal__option ${
-              seleccion === disponibilidad ? 'is-selected' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="disponibilidad"
-              value={disponibilidad}
-              checked={seleccion === disponibilidad}
-              onChange={() => setSeleccion(disponibilidad)}
-            />
-            <span>{disponibilidad}</span>
-          </label>
-        ))}
-      </div>
+      {cargandoSlots && (
+        <p className="reprogramar-modal__msg">Cargando horarios disponibles...</p>
+      )}
+
+      {errorSlots && !cargandoSlots && (
+        <p className="reprogramar-modal__error">{errorSlots}</p>
+      )}
+
+      {!cargandoSlots && !errorSlots && slots.length === 0 && (
+        <p className="reprogramar-modal__msg">
+          No hay horarios disponibles para reprogramar este turno.
+        </p>
+      )}
+
+      {!cargandoSlots && !errorSlots && slots.length > 0 && (
+        <div className="reprogramar-modal__options">
+          {slots.map((slot) => (
+            <label
+              key={slot.fechaHora}
+              className={`reprogramar-modal__option ${
+                seleccion === slot.fechaHora ? 'is-selected' : ''
+              }`}
+            >
+              <input
+                type="radio"
+                name="disponibilidad"
+                value={slot.fechaHora}
+                checked={seleccion === slot.fechaHora}
+                onChange={() => setSeleccion(slot.fechaHora)}
+              />
+              <span>{formatearFechaHora(slot.fechaHora)}</span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {error && <p className="reprogramar-modal__error">{error}</p>}
     </Modal>
   );
 }

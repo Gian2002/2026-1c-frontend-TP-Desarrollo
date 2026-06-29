@@ -7,7 +7,6 @@ import Select from '../components/form/Select';
 import Icon from '../components/icon/Icon';
 import Modal from '../components/modals/modal/Modal';
 
-import SelectorPaciente from '../components/busqueda/SelectorPaciente';
 import AsistenteBusqueda, { SELECCION_INICIAL } from '../components/busqueda/AsistenteBusqueda';
 import TurnoSlotCard from '../components/busqueda/TurnoSlotCard';
 import PaginadorTurnos from '../components/busqueda/PaginadorTurnos';
@@ -18,6 +17,7 @@ import ResumenReserva from '../components/busqueda/ResumenReserva';
 import useCatalogos from '../hooks/useCatalogos';
 import useBusquedaTurnos from '../hooks/useBusquedaTurnos';
 import useCarritoTurnos from '../hooks/useCarritoTurnos';
+import usePacienteActual from '../hooks/usePacienteActual';
 import { claveSlot } from '../utils/turnosDisponibles';
 
 import '../styles/pages/BuscarTurnosAsistente.css';
@@ -48,7 +48,7 @@ export default function BuscarTurnosAsistente() {
   const busqueda = useBusquedaTurnos();
   const carrito = useCarritoTurnos();
 
-  const [pacienteId, setPacienteId] = useState('');
+  const { pacienteId, cargando: cargandoPaciente, error: errorPaciente } = usePacienteActual();
   const [fase, setFase] = useState('asistente');
   const [seleccionInicial, setSeleccionInicial] = useState(SELECCION_INICIAL);
   const [ultimaSeleccion, setUltimaSeleccion] = useState(null);
@@ -74,13 +74,6 @@ export default function BuscarTurnosAsistente() {
     },
     [busqueda, pacienteId]
   );
-
-  // Primer paciente por defecto.
-  useEffect(() => {
-    if (!pacienteId && catalogos.pacientes.length) {
-      setPacienteId(catalogos.pacientes[0].id);
-    }
-  }, [catalogos.pacientes, pacienteId]);
 
   // Si cambia el paciente mientras se ven resultados, refrescar (cobertura/costos dependen del plan).
   useEffect(() => {
@@ -177,27 +170,22 @@ export default function BuscarTurnosAsistente() {
 
   const totalPaginas = busqueda.paginacion?.totalPaginas ?? 0;
   const totalResultados = busqueda.paginacion?.totalResultados ?? busqueda.resultados.length;
-  const sinPacientes = !catalogos.cargando && catalogos.pacientes.length === 0;
 
   return (
     <div className={`buscar-asistente${carrito.count > 0 ? ' buscar-asistente--con-carrito' : ''}`}>
       <PageHeader
         title="Buscar turnos"
         subtitle="Te guiamos paso a paso para encontrar el turno justo."
-        actions={
-          <SelectorPaciente
-            pacientes={catalogos.pacientes}
-            value={pacienteId}
-            onChange={setPacienteId}
-            cargando={catalogos.cargando}
-          />
-        }
       />
 
-      {sinPacientes ? (
+      {cargandoPaciente ? (
+        <Card className="buscar-asistente__feedback">
+          Cargando tu información...
+        </Card>
+      ) : errorPaciente ? (
         <Card className="buscar-asistente__feedback buscar-asistente__feedback--error">
           <Icon name="alertTriangle" size={20} />
-          Parece que hay un problema de conexión. Verificá tu conexión a internet e intenta de nuevo.
+          {errorPaciente}
         </Card>
       ) : fase === 'asistente' ? (
         <AsistenteBusqueda
