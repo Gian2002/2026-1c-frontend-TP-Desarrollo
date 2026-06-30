@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { SessionProvider } from './contexts/SessionContext';
+import { CarritoProvider } from './contexts/CarritoContext';
 import { ProtectedRoute } from './components/protected-route/ProtectedRoute'
 import { useSession } from './contexts/SessionContext';
 
@@ -64,7 +65,9 @@ return (
 export default function App() {
   return (
     <SessionProvider>
-      <AppRoutes />
+      <CarritoProvider>
+        <AppRoutes />
+      </CarritoProvider>
     </SessionProvider>
   );
 }

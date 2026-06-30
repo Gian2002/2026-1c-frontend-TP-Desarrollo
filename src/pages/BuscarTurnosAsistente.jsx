@@ -5,18 +5,16 @@ import Card from '../components/card/Card';
 import Button from '../components/button/Button';
 import Select from '../components/form/Select';
 import Icon from '../components/icon/Icon';
-import Modal from '../components/modals/modal/Modal';
 
 import AsistenteBusqueda, { SELECCION_INICIAL } from '../components/busqueda/AsistenteBusqueda';
 import TurnoSlotCard from '../components/busqueda/TurnoSlotCard';
 import PaginadorTurnos from '../components/busqueda/PaginadorTurnos';
 import BarraCarrito from '../components/busqueda/BarraCarrito';
-import DialogoSeleccionTurno from '../components/busqueda/DialogoSeleccionTurno';
-import ResumenReserva from '../components/busqueda/ResumenReserva';
+import CarritoModal from '../components/modals/carrito-modal/CarritoModal';
 
 import useCatalogos from '../hooks/useCatalogos';
 import useBusquedaTurnos from '../hooks/useBusquedaTurnos';
-import useCarritoTurnos from '../hooks/useCarritoTurnos';
+import { useCarrito } from '../contexts/CarritoContext';
 import usePacienteActual from '../hooks/usePacienteActual';
 import { claveSlot } from '../utils/turnosDisponibles';
 
@@ -46,7 +44,7 @@ function aCriterios(sel) {
 export default function BuscarTurnosAsistente() {
   const catalogos = useCatalogos();
   const busqueda = useBusquedaTurnos();
-  const carrito = useCarritoTurnos();
+  const carrito = useCarrito();
 
   const { pacienteId, cargando: cargandoPaciente, error: errorPaciente } = usePacienteActual();
   const [fase, setFase] = useState('asistente');
@@ -55,10 +53,6 @@ export default function BuscarTurnosAsistente() {
   const [criterios, setCriterios] = useState(null);
   const [orden, setOrden] = useState({ ordenarPor: 'fecha', direccion: 'asc' });
   const [page, setPage] = useState(1);
-
-  const [turnoElegido, setTurnoElegido] = useState(null);
-  const [confirmando, setConfirmando] = useState(false);
-  const [resumen, setResumen] = useState(null);
 
   const ejecutar = useCallback(
     (crit, ord, pg) => {
@@ -90,11 +84,6 @@ export default function BuscarTurnosAsistente() {
     ejecutar(crit, orden, 1);
   };
 
-  const volverAsistenteFresh = () => {
-    setSeleccionInicial(SELECCION_INICIAL);
-    setFase('asistente');
-  };
-
   const handleModificar = () => {
     setSeleccionInicial(ultimaSeleccion || SELECCION_INICIAL);
     setFase('asistente');
@@ -113,33 +102,8 @@ export default function BuscarTurnosAsistente() {
     ejecutar(criterios, orden, n);
   };
 
-  const handleSeleccionar = (item) => setTurnoElegido(item);
-  const handleCerrarDialogo = () => setTurnoElegido(null);
-
-  const handleGuardar = () => {
-    if (turnoElegido) carrito.agregar(turnoElegido);
-    setTurnoElegido(null);
-    volverAsistenteFresh();
-  };
-
-  // Confirma una lista de turnos y muestra el resumen por turno.
-  const confirmarLista = (lista) => {
-    setConfirmando(true);
-    carrito.confirmarItems(lista, pacienteId).then((detalle) => {
-      setConfirmando(false);
-      setTurnoElegido(null);
-      setResumen(detalle);
-      volverAsistenteFresh();
-    });
-  };
-
-  const handleConfirmarSolo = () => turnoElegido && confirmarLista([turnoElegido]);
-
-  const handleConfirmarTodos = () => {
-    if (!turnoElegido) return;
-    const otros = carrito.items.filter((i) => i.claveSlot !== turnoElegido.claveSlot);
-    confirmarLista([turnoElegido, ...otros]);
-  };
+  // Agrega el turno al carrito y se queda en los resultados para seguir buscando.
+  const handleSeleccionar = (item) => carrito.agregar(item);
 
   // Chips de resumen de la búsqueda actual.
   const criteriosChips = useMemo(() => {
@@ -267,30 +231,9 @@ export default function BuscarTurnosAsistente() {
         </div>
       )}
 
-      <DialogoSeleccionTurno
-        turno={turnoElegido}
-        itemsCarrito={carrito.items}
-        confirmando={confirmando}
-        onCerrar={handleCerrarDialogo}
-        onGuardar={handleGuardar}
-        onConfirmarSolo={handleConfirmarSolo}
-        onConfirmarTodos={handleConfirmarTodos}
-      />
+      <BarraCarrito />
 
-      <BarraCarrito carrito={carrito} pacienteId={pacienteId} />
-
-      <Modal
-        open={!!resumen}
-        onClose={() => setResumen(null)}
-        title="Resultado de la reserva"
-        footer={
-          <Button variant="primary" onClick={() => setResumen(null)}>
-            Entendido
-          </Button>
-        }
-      >
-        <ResumenReserva detalle={resumen || []} />
-      </Modal>
+      <CarritoModal pacienteId={pacienteId} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import useNotificaciones from '../hooks/useNotificaciones';
+import { useCarrito } from '../contexts/CarritoContext';
 
 export default function AppShell({
   nav,
@@ -19,8 +20,16 @@ export default function AppShell({
   const { notificaciones } = notificacionesHook;
   const unreadCount = notificaciones.filter((n) => !n.leida).length;
 
+  const carrito = useCarrito();
+  const esPaciente = variant === 'paciente';
+
   const handleNotifClick = () => {
     navigate(`/${variant || 'paciente'}/notificaciones`);
+  };
+
+  const handleCartClick = () => {
+    navigate('/paciente/buscar');
+    if (carrito.count > 0) carrito.abrirRevision();
   };
 
   const handleLogout = () => {
@@ -45,6 +54,9 @@ export default function AppShell({
           user={user}
           notifCount={unreadCount}
           onNotifClick={handleNotifClick}
+          showCart={esPaciente}
+          cartCount={carrito.count}
+          onCartClick={handleCartClick}
           onLogout={handleLogout}
           onMenuClick={() => setSidebarOpen(true)}
         />

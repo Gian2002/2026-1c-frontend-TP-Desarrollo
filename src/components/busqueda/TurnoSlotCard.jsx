@@ -46,8 +46,8 @@ export default function TurnoSlotCard({ slot, enCarrito, onSeleccionar, onQuitar
         </div>
 
         {enCarrito ? (
-          <Button variant="secondary" iconLeft="trash" onClick={() => onQuitar(item.claveSlot)}>
-            Quitar del carrito
+          <Button variant="secondary" iconLeft="x" onClick={() => onQuitar(item.claveSlot)}>
+            Deseleccionar
           </Button>
         ) : (
           <Button variant="primary" iconLeft="plusCircle" onClick={() => onSeleccionar(item)}>
