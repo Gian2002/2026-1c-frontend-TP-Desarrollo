@@ -1,3 +1,5 @@
+import { formatearFecha, partesEnAR } from './formato';
+
 const MESES_CORTOS = [
   'ENE',
   'FEB',
@@ -33,37 +35,48 @@ export function esMismaFecha(fechaA, fechaB) {
   );
 }
 
+// Instante (Date) del turno a partir del ISO UTC que manda el back. Base de las
+// comparaciones temporales: comparar instantes es independiente del huso.
+export function fechaHoraDeTurno(turno) {
+  if (!turno?.fechaHora) return null;
+  const f = new Date(turno.fechaHora);
+  return Number.isNaN(f.getTime()) ? null : f;
+}
+
+// Fecha-calendario AR (DD/MM/YYYY) del turno: desde el instante UTC si está,
+// si no desde el string ya formateado (fallback para datos sin fechaHora).
+function fechaCalendarioAR(turno) {
+  if (turno?.fechaHora) return formatearFecha(turno.fechaHora);
+  return turno?.fecha || '';
+}
+
 export function esTurnoDeHoy(turno) {
-  const fechaTurno = parseFechaTurno(turno.fecha);
-
-  if (!fechaTurno) return false;
-
-  return esMismaFecha(fechaTurno, new Date());
+  const fecha = fechaCalendarioAR(turno);
+  if (!fecha) return false;
+  return fecha === formatearFecha(new Date());
 }
 
 export function esTurnoDeManana(turno) {
-  const fechaTurno = parseFechaTurno(turno.fecha);
-
-  if (!fechaTurno) return false;
-
-  const manana = new Date();
-  manana.setDate(manana.getDate() + 1);
-
-  return esMismaFecha(fechaTurno, manana);
+  const fecha = fechaCalendarioAR(turno);
+  if (!fecha) return false;
+  const manana = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  return fecha === formatearFecha(manana);
 }
 
 export function getTextoFechaTurno(turno) {
-  const fechaTurno = parseFechaTurno(turno.fecha);
-
-  if (!fechaTurno) return '';
-
   if (esTurnoDeHoy(turno)) return 'Hoy';
   if (esTurnoDeManana(turno)) return 'Mañana';
 
-  const dia = String(fechaTurno.getDate()).padStart(2, '0');
-  const mes = MESES_CORTOS[fechaTurno.getMonth()];
+  // "MES DD" en hora AR (desde el instante; fallback al string DD/MM/YYYY).
+  if (turno?.fechaHora) {
+    const p = partesEnAR(turno.fechaHora);
+    return p ? `${MESES_CORTOS[Number(p.mes) - 1]} ${p.dia}` : '';
+  }
 
-  return `${mes} ${dia}`;
+  const fechaTurno = parseFechaTurno(turno?.fecha);
+  if (!fechaTurno) return '';
+  const dia = String(fechaTurno.getDate()).padStart(2, '0');
+  return `${MESES_CORTOS[fechaTurno.getMonth()]} ${dia}`;
 }
 
 export function convertirFechaInputAFechaTurno(fechaInput) {
@@ -95,8 +108,9 @@ export function parseFechaHoraTurno(turno) {
 }
 
 export function esTurnoPasado(turno, ahora = new Date()) {
-  const fechaHora = parseFechaHoraTurno(turno);
-  if (!fechaHora) return false;
+  // Comparación por instante UTC (preciso e independiente del huso).
+  const instante = fechaHoraDeTurno(turno) || parseFechaHoraTurno(turno);
+  if (!instante) return false;
 
-  return ahora >= fechaHora;
+  return ahora >= instante;
 }

@@ -40,3 +40,18 @@
   border-color: var(--sm-red);
   box-shadow: var(--sm-shadow-ring);
 }
+
+.reprogramar-modal__msg {
+  margin: 0;
+  color: var(--sm-fg-3);
+  font-size: 14px;
+}
+
+.reprogramar-modal__error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background: var(--sm-danger-bg);
+  color: var(--sm-danger-fg);
+  border-radius: var(--sm-radius-sm);
+  font-size: 13.5px;
+}

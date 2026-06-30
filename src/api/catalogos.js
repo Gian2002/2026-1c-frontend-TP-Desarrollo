@@ -20,3 +20,8 @@ export function getPracticas() {
 export function getSedes() {
   return apiClient.get('/sedes').then((res) => res.data);
 }
+
+// GET /obrasSociales → [{ id, nombre, planes: [{ id, nombre }] }]
+export function getObrasSociales() {
+  return apiClient.get('/obrasSociales').then((res) => res.data);
+}

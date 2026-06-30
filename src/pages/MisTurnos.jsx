@@ -5,7 +5,7 @@ import Card from '../components/card/Card';
 import TurnosSection from '../components/turno-section/TurnoSection';
 import BarraFiltrosTurnos from '../components/barra-filtros-turnos/BarraFiltroTurnos';
 import ToastMessage from '../components/toast-message/ToastMessage';
-import PaginacionTurnos from '../components/paginacion-turnos/PaginacionTurnos';
+import Paginacion from '../components/paginacion/Paginacion';
 
 import useMisTurnos from '../hooks/useMisTurnos';
 import usePaginacion from '../hooks/usePaginacion';
@@ -132,14 +132,12 @@ export default function MisTurnos({ variant = 'paciente' }) {
               onFeedback={handleToast}
             />
 
-            {turnosHoy.length > TURNOS_POR_PAGINA && (
-              <PaginacionTurnos
-                paginaActual={paginacionHoy.paginaActual}
-                totalPaginas={paginacionHoy.totalPaginas}
-                onAnterior={paginacionHoy.irPaginaAnterior}
-                onSiguiente={paginacionHoy.irPaginaSiguiente}
-              />
-            )}
+            <Paginacion
+              paginaActual={paginacionHoy.paginaActual}
+              totalPaginas={paginacionHoy.totalPaginas}
+              onAnterior={paginacionHoy.irPaginaAnterior}
+              onSiguiente={paginacionHoy.irPaginaSiguiente}
+            />
 
             <TurnosSection
               title="Próximos turnos"
@@ -158,14 +156,12 @@ export default function MisTurnos({ variant = 'paciente' }) {
               onFeedback={handleToast}
             />
 
-            {turnosProximos.length > TURNOS_POR_PAGINA && (
-              <PaginacionTurnos
-                paginaActual={paginacionProximos.paginaActual}
-                totalPaginas={paginacionProximos.totalPaginas}
-                onAnterior={paginacionProximos.irPaginaAnterior}
-                onSiguiente={paginacionProximos.irPaginaSiguiente}
-              />
-            )}
+            <Paginacion
+              paginaActual={paginacionProximos.paginaActual}
+              totalPaginas={paginacionProximos.totalPaginas}
+              onAnterior={paginacionProximos.irPaginaAnterior}
+              onSiguiente={paginacionProximos.irPaginaSiguiente}
+            />
           </>
         )}
       </div>

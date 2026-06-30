@@ -6,6 +6,7 @@ import Button from '../../button/Button';
 import Pill from '../../pill/Pill';
 
 import useObrasSociales from '../../../hooks/useObrasSociales';
+import { mensajeDeError } from '../../../api/client';
 
 import './CambiarCoberturaModal.css';
 
@@ -17,49 +18,61 @@ export default function CambiarCoberturaModal({
 }) {
   const {
     obrasSocialesOptions,
-    getObraSocialById,
     getPlanesByObraSocialId,
   } = useObrasSociales();
 
   const [obraSocialId, setObraSocialId] = useState('');
-  const [plan, setPlan] = useState('');
+  const [planId, setPlanId] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
 
+    setError('');
+
+    // Preseleccionamos la obra social y el plan actuales (matcheando por nombre).
     const obraSocialActual = obrasSocialesOptions.find(
       (obraSocial) => obraSocial.label === coberturaActual?.obraSocial
     );
+    const osId = obraSocialActual?.value || '';
+    setObraSocialId(osId);
 
-    setObraSocialId(obraSocialActual?.value || '');
-    setPlan(coberturaActual?.plan || '');
-  }, [open, coberturaActual, obrasSocialesOptions]);
+    const planActual = getPlanesByObraSocialId(osId).find(
+      (plan) => plan.label === coberturaActual?.plan
+    );
+    setPlanId(planActual?.value || '');
+  }, [open, coberturaActual, obrasSocialesOptions, getPlanesByObraSocialId]);
 
   const planesOptions = useMemo(
     () => getPlanesByObraSocialId(obraSocialId),
     [obraSocialId, getPlanesByObraSocialId]
   );
 
-  const obraSocialSeleccionada = getObraSocialById(obraSocialId);
-
-  const puedeGuardar = obraSocialId && plan;
+  const puedeGuardar = obraSocialId && planId && !guardando;
 
   const handleObraSocialChange = (e) => {
     setObraSocialId(e.target.value);
-    setPlan('');
+    setPlanId('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!obraSocialId || !planId) return;
 
-    if (!puedeGuardar || !obraSocialSeleccionada) return;
+    setGuardando(true);
+    setError('');
 
-    onConfirm({
-      obraSocial: obraSocialSeleccionada.nombre,
-      plan,
-    });
-
-    onClose();
+    // El modal cierra solo si el backend confirma; si falla, muestra el error inline.
+    Promise.resolve(onConfirm({ obraSocialId, planId }))
+      .then(() => {
+        setGuardando(false);
+        onClose();
+      })
+      .catch((err) => {
+        setGuardando(false);
+        setError(mensajeDeError(err, 'No pudimos actualizar tu cobertura.'));
+      });
   };
 
   return (
@@ -70,7 +83,7 @@ export default function CambiarCoberturaModal({
       width={520}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={guardando}>
             Cancelar
           </Button>
 
@@ -79,7 +92,7 @@ export default function CambiarCoberturaModal({
             onClick={handleSubmit}
             disabled={!puedeGuardar}
           >
-            Guardar cambios
+            {guardando ? 'Guardando...' : 'Guardar cambios'}
           </Button>
         </>
       }
@@ -108,8 +121,8 @@ export default function CambiarCoberturaModal({
 
           <Select
             label="Plan"
-            value={plan}
-            onChange={(e) => setPlan(e.target.value)}
+            value={planId}
+            onChange={(e) => setPlanId(e.target.value)}
             options={planesOptions}
             placeholder={
               obraSocialId
@@ -121,8 +134,10 @@ export default function CambiarCoberturaModal({
         </div>
 
         <p className="cambiar-cobertura__note">
-          Esta modificación actualizará la cobertura asociada a tu perfil. Asegurate de ingresar datos correctos para evitar inconvenientes con tus turnos y atenciones médicas.  
+          Esta modificación actualizará la cobertura asociada a tu perfil. Asegurate de ingresar datos correctos para evitar inconvenientes con tus turnos y atenciones médicas.
         </p>
+
+        {error && <p className="cambiar-cobertura__error">{error}</p>}
       </form>
     </Modal>
   );

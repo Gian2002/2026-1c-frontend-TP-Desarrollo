@@ -4,15 +4,30 @@ import PageHeader from '../components/page-header/PageHeader';
 import Button from '../components/button/Button';
 import Card from '../components/card/Card';
 import NotificacionCard from '../components/notificacion-card/NotificacionCard';
+import TurnoDetalleModal from '../components/modals/turno-detalle-modal/TurnoDetalleModal';
+import Paginacion from '../components/paginacion/Paginacion';
 import '../styles/pages/Notificaciones.css';
 
 export default function Notificaciones({ variant = 'paciente' }) {
-  const [vistaActual, setVistaActual] = useState('nuevas');
-  const { notificaciones, cargando, marcarComoLeida } = useOutletContext();
+  const {
+    notificaciones,
+    cargando,
+    marcarComoLeida,
+    page,
+    setPage,
+    totalPages,
+    tipoFiltro,
+    setTipoFiltro
+  } = useOutletContext();
 
-  const notificacionesFiltradas = notificaciones.filter(
-    (notif) => (vistaActual === 'nuevas' ? !notif.leida : notif.leida)
-  );
+  const [detalleTurnoId, setDetalleTurnoId] = useState(null);
+
+  const handleTabChange = (tipo) => {
+    if (tipo !== tipoFiltro) {
+      setTipoFiltro(tipo);
+      setPage(1);
+    }
+  };
 
   return (
     <div>
@@ -24,16 +39,16 @@ export default function Notificaciones({ variant = 'paciente' }) {
       <div className="notificaciones-container">
         <div className="notificaciones-tabs" role="group" aria-label="Filtrar notificaciones">
           <Button
-            variant={vistaActual === 'nuevas' ? 'primary' : 'ghost'}
-            aria-pressed={vistaActual === 'nuevas'}
-            onClick={() => setVistaActual('nuevas')}
+            variant={tipoFiltro === 'nuevas' ? 'primary' : 'ghost'}
+            aria-pressed={tipoFiltro === 'nuevas'}
+            onClick={() => handleTabChange('nuevas')}
           >
             Nuevas
           </Button>
           <Button
-            variant={vistaActual === 'leidas' ? 'primary' : 'ghost'}
-            aria-pressed={vistaActual === 'leidas'}
-            onClick={() => setVistaActual('leidas')}
+            variant={tipoFiltro === 'leidas' ? 'primary' : 'ghost'}
+            aria-pressed={tipoFiltro === 'leidas'}
+            onClick={() => handleTabChange('leidas')}
           >
             Leídas
           </Button>
@@ -44,23 +59,40 @@ export default function Notificaciones({ variant = 'paciente' }) {
             <Card className="notificaciones-feedback">
               Cargando notificaciones...
             </Card>
-          ) : notificacionesFiltradas.length > 0 ? (
-            notificacionesFiltradas.map((notif) => (
-              <NotificacionCard
-                key={notif.id}
-                notificacion={notif}
-                onMarcarLeida={marcarComoLeida}
+          ) : notificaciones.length > 0 ? (
+            <>
+              {notificaciones.map((notif) => (
+                <NotificacionCard
+                  key={notif.id}
+                  notificacion={notif}
+                  onMarcarLeida={marcarComoLeida}
+                  onVerDetalle={(turnoId) => setDetalleTurnoId(turnoId)}
+                />
+              ))}
+              
+              <Paginacion
+                paginaActual={page}
+                totalPaginas={totalPages}
+                onAnterior={() => setPage((p) => Math.max(1, p - 1))}
+                onSiguiente={() => setPage((p) => Math.min(totalPages, p + 1))}
               />
-            ))
+            </>
           ) : (
             <Card className="notificaciones-empty">
-              {vistaActual === 'nuevas'
+              {tipoFiltro === 'nuevas'
                 ? 'No tenés notificaciones nuevas.'
                 : 'No tenés notificaciones leídas.'}
             </Card>
           )}
         </div>
       </div>
+
+      <TurnoDetalleModal
+        open={Boolean(detalleTurnoId)}
+        onClose={() => setDetalleTurnoId(null)}
+        turnoId={detalleTurnoId}
+        variant={variant}
+      />
     </div>
   );
 }

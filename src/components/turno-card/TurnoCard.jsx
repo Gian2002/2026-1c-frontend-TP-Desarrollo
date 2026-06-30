@@ -5,11 +5,12 @@ import Card from '../card/Card';
 import Button from '../button/Button';
 import Pill from '../pill/Pill';
 import Icon from '../icon/Icon';
-import ConfirmModal from '../modals/confirm-modal/ConfirmModal';
+import CancelarTurnoModal from '../modals/cancelar-turno-modal/CancelarTurnoModal';
 import ReprogramarModal from '../modals/reprogramar-modal/ReprogramarModal';
 
 import useConfirmModal from '../../hooks/useConfirmModal';
 import { getTextoFechaTurno, esTurnoPasado, esTurnoDeHoy } from '../../utils/fechasTurnos';
+import { formatearCostoTurno } from '../../utils/formato';
 
 import './TurnoCard.css';
 
@@ -19,16 +20,6 @@ const ESTADO_VARIANT = {
   Cancelado: 'danger',
   Realizado: 'neutral',
 };
-
-function formatearCosto(costo) {
-  if (!costo) return null;
-
-  return costo.toLocaleString('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  });
-}
 
 function TurnoInfoMedico({ turno }) {
   const paciente = turno.paciente || {};
@@ -65,7 +56,6 @@ function TurnoInfoMedico({ turno }) {
 }
 
 function TurnoInfoPaciente({ turno }) {
-  const costoFormateado = formatearCosto(turno.costo);
   const medico = turno.medico || {};
 
   return (
@@ -77,16 +67,7 @@ function TurnoInfoPaciente({ turno }) {
 
       <div className="turno-card__info">
         <div>
-          <div className="turno-card__practica-row">
-            <strong>{turno.practica}</strong>
-
-            {costoFormateado && (
-              <span className="turno-card__costo">
-                {costoFormateado}
-              </span>
-            )}
-          </div>
-
+          <strong>{turno.practica}</strong>
           <span>{turno.sede}</span>
         </div>
 
@@ -123,12 +104,13 @@ function TurnoActions({
     cancelModal.openModal(turno);
   };
 
-  const handleConfirmarCancelar = () => {
-    if (onCancelarTurno) {
-      onCancelarTurno(cancelModal.context?.id);
+  const handleConfirmarCancelar = (motivo) => {
+    if (!onCancelarTurno) return Promise.resolve();
+    // Devuelve la promesa: el modal cierra si resuelve y muestra el error si falla.
+    return onCancelarTurno(cancelModal.context?.id, motivo).then((res) => {
       if (onFeedback) onFeedback('Turno cancelado exitosamente');
-    }
-    cancelModal.closeModal();
+      return res;
+    });
   };
 
   const handleConfirmar = () => {
@@ -153,12 +135,13 @@ function TurnoActions({
     setIsReprogramarOpen(false);
   };
 
-  const handleConfirmarReprogramacion = (disponibilidad) => {
-    if (onReprogramarTurno) {
-      onReprogramarTurno(turno.id, disponibilidad);
+  const handleConfirmarReprogramacion = (nuevaFechaHora) => {
+    if (!onReprogramarTurno) return Promise.resolve();
+    // Devuelve la promesa: el modal cierra si resuelve y muestra el error si falla.
+    return onReprogramarTurno(turno.id, nuevaFechaHora).then((res) => {
       if (onFeedback) onFeedback('Turno reprogramado exitosamente');
-    }
-    handleCerrarReprogramar();
+      return res;
+    });
   };
 
   return (
@@ -226,14 +209,10 @@ function TurnoActions({
         )}
       </div>
 
-      <ConfirmModal
+      <CancelarTurnoModal
         open={cancelModal.isOpen}
         onClose={cancelModal.closeModal}
-        onConfirm={handleConfirmarCancelar}
-        title="Cancelar turno"
-        message="Estas seguro de que queres cancelar este turno?"
-        confirmLabel="Si, cancelar"
-        cancelLabel="Volver"
+        onConfirmar={handleConfirmarCancelar}
       />
 
       <ReprogramarModal
@@ -241,7 +220,7 @@ function TurnoActions({
         onClose={handleCerrarReprogramar}
         turno={turno}
         variant={variant}
-        onConfirmarReprogramacion={handleConfirmarReprogramacion}
+        onConfirmar={handleConfirmarReprogramacion}
       />
     </>
   );
@@ -257,6 +236,7 @@ export default function TurnoCard({
   onFeedback,
 }) {
   const esMedico = variant === 'medico';
+  const costoFormateado = formatearCostoTurno(turno.costo);
 
   return (
     <Card className={`turno-card turno-card--${variant}`}>
@@ -270,6 +250,12 @@ export default function TurnoCard({
       ) : (
         <TurnoInfoPaciente turno={turno} />
       )}
+
+      <div className="turno-card__costo-col">
+        {costoFormateado && (
+          <span className="turno-card__costo">{costoFormateado}</span>
+        )}
+      </div>
 
       <div className="turno-card__estado">
         <Pill variant={ESTADO_VARIANT[turno.estado] || 'neutral'}>

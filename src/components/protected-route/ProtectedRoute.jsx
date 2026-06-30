@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useSession } from '../contexts/SessionContext';
+import { useSession } from '../../contexts/SessionContext';
 
 export function ProtectedRoute({ children, rolRequerido }) {
   const { user } = useSession();

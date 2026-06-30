@@ -1,6 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { SessionProvider } from './contexts/SessionContext';
-import { ProtectedRoute } from './components/ProtectedRoute'
+import { ProtectedRoute } from './components/protected-route/ProtectedRoute'
 import { useSession } from './contexts/SessionContext';
 
 import AppShell from './layouts/AppShell';
@@ -12,7 +12,7 @@ import HomePaciente from './pages/HomePaciente';
 import BuscarTurnosAsistente from './pages/BuscarTurnosAsistente';
 import MisTurnos from './pages/MisTurnos';
 import Notificaciones from './pages/Notificaciones';
-import MiPerfilPaciente from './pages/MiPerfilPaciente';
+import MiPerfil from './pages/MiPerfil';
 import DetallePaciente from './pages/DetallePaciente';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -43,7 +43,7 @@ return (
         <Route path="buscar" element={<BuscarTurnosAsistente />} />
         <Route path="turnos" element={<MisTurnos variant="paciente" />} />
         <Route path="notificaciones" element={<Notificaciones variant="paciente" />} />
-        <Route path="perfil" element={<MiPerfilPaciente />} />
+        <Route path="perfil" element={<MiPerfil />} />
       </Route>
 
       <Route path="medico" element={

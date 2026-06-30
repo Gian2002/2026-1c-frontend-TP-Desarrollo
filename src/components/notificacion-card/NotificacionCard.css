@@ -1,6 +1,6 @@
 .notificacion-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   padding: 16px;
   border-left: 4px solid transparent;
@@ -54,13 +54,33 @@
 
 .notificacion-card__mensaje {
   font-size: 14px;
-  color: var(--sm-fg-2);
+  color: var(--sm-fg-1);
   margin: 0;
+  line-height: 1.4;
 }
 
 .notificacion-card__actions {
   display: flex;
   align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* Mismo estilo de link rojo que el "Ver turno" de las notificaciones recientes. */
+.notificacion-card__detalle {
+  font-size: 13px;
+  color: var(--sm-red);
+  font-weight: 600;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.notificacion-card__detalle:hover {
+  color: var(--sm-red-hover);
 }
 
 @media (max-width: 600px) {

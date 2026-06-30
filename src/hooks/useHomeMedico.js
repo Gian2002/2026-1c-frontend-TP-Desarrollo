@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useSession } from '../contexts/SessionContext';
+import useCurrentUserId from './useCurrentUserId';
 import { getMedicoPorId } from '../api/medicos';
 import { getPerfilMedicoDeUsuario } from '../api/usuarios';
 import { obtenerTurnosMedico } from '../api/turnos';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
-import { esTurnoDeHoy } from '../utils/fechasTurnos';
+import { esTurnoDeHoy, esTurnoDeManana, fechaHoraDeTurno } from '../utils/fechasTurnos';
+import { partesEnAR } from '../utils/formato';
 
 const DIAS = {
   LUNES: 'Lunes',
@@ -39,21 +40,6 @@ function finSemana(fecha = new Date()) {
   return fin;
 }
 
-function fechaTurno(turno) {
-  if (turno.fechaHora) {
-    const fecha = new Date(turno.fechaHora);
-    if (!Number.isNaN(fecha.getTime())) return fecha;
-  }
-
-  if (!turno.fecha || !turno.hora) return null;
-
-  const [dia, mes, anio] = turno.fecha.split('/').map(Number);
-  const [hora, minutos] = turno.hora.split(':').map(Number);
-  if (!dia || !mes || !anio || Number.isNaN(hora) || Number.isNaN(minutos)) return null;
-
-  return new Date(anio, mes - 1, dia, hora, minutos);
-}
-
 function contarTurnosReservadosSemana(turnos, referencia = new Date()) {
   const desde = inicioSemana(referencia);
   const hasta = finSemana(referencia);
@@ -61,41 +47,30 @@ function contarTurnosReservadosSemana(turnos, referencia = new Date()) {
   return turnos
     .filter((turno) => turno.estado !== 'Cancelado')
     .filter((turno) => {
-      const fecha = fechaTurno(turno);
+      const fecha = fechaHoraDeTurno(turno);
       return fecha && fecha >= desde && fecha < hasta;
     }).length;
-}
-
-function esMismoDia(fechaA, fechaB) {
-  return (
-    fechaA.getFullYear() === fechaB.getFullYear() &&
-    fechaA.getMonth() === fechaB.getMonth() &&
-    fechaA.getDate() === fechaB.getDate()
-  );
 }
 
 function proximoTurnoTexto(turnos) {
   const ahora = new Date();
   const proximo = [...turnos]
     .filter((item) => item.estado !== 'Cancelado')
-    .map((item) => ({ turno: item, fecha: fechaTurno(item) }))
+    .map((item) => ({ turno: item, fecha: fechaHoraDeTurno(item) }))
     .filter(({ fecha }) => fecha && fecha >= ahora)
     .sort((a, b) => a.fecha - b.fecha)[0];
 
   if (!proximo) return 'Sin turnos';
 
-  const { fecha, turno } = proximo;
+  const { turno } = proximo;
 
-  if (esMismoDia(fecha, ahora)) return `HOY ${turno.hora}`;
+  if (esTurnoDeHoy(turno)) return `HOY ${turno.hora}`;
+  if (esTurnoDeManana(turno)) return `Manana ${turno.hora}`;
 
-  const manana = new Date(ahora);
-  manana.setDate(manana.getDate() + 1);
-  if (esMismoDia(fecha, manana)) return `Manana ${turno.hora}`;
-
-  const dia = DIAS_CORTOS[fecha.getDay()];
-  const fechaTexto = `${String(fecha.getDate()).padStart(2, '0')}/${String(fecha.getMonth() + 1).padStart(2, '0')}`;
-
-  return `${dia} ${fechaTexto} ${turno.hora}`;
+  // "Vie 08/06 10:00" en hora AR.
+  const p = partesEnAR(turno.fechaHora);
+  const indiceDia = new Date(Date.UTC(p.anio, p.mes - 1, p.dia)).getUTCDay();
+  return `${DIAS_CORTOS[indiceDia]} ${p.dia}/${p.mes} ${turno.hora}`;
 }
 
 function adaptarMedico(data, turnos = []) {
@@ -145,8 +120,7 @@ function adaptarMedico(data, turnos = []) {
 }
 
 export default function useHomeMedico() {
-  const { user } = useSession();
-  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const usuarioId = useCurrentUserId();
 
   const [estado, setEstado] = useState({
     cargando: true,

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 
 import {
-  getPacientes,
   getMedicos,
   getEspecialidades,
   getPracticas,
@@ -10,20 +9,18 @@ import {
 import { mensajeDeError } from '../api/client';
 
 const FUENTES = [
-  ['pacientes', getPacientes],
   ['medicos', getMedicos],
   ['especialidades', getEspecialidades],
   ['practicas', getPracticas],
   ['sedes', getSedes],
 ];
 
-// Carga los catálogos para los filtros y el selector de paciente.
+// Carga los catálogos para los filtros del asistente de búsqueda.
 // Resiliente: cada catálogo se resuelve por separado, así un endpoint caído
 // (p. ej. /especialidades) no rompe el resto.
 export default function useCatalogos() {
   const [estado, setEstado] = useState({
     cargando: true,
-    pacientes: [],
     medicos: [],
     especialidades: [],
     practicas: [],
@@ -39,7 +36,6 @@ export default function useCatalogos() {
 
       const next = {
         cargando: false,
-        pacientes: [],
         medicos: [],
         especialidades: [],
         practicas: [],

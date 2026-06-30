@@ -40,3 +40,12 @@
   font-size: 13px;
   line-height: 1.45;
 }
+
+.cambiar-cobertura__error {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--sm-danger-bg);
+  color: var(--sm-danger-fg);
+  border-radius: var(--sm-radius-sm);
+  font-size: 13.5px;
+}

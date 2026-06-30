@@ -1,0 +1,14 @@
+.cancelar-turno__pregunta {
+  margin: 0 0 16px;
+  color: var(--sm-fg-2);
+  font-size: 14px;
+}
+
+.cancelar-turno__error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background: var(--sm-danger-bg);
+  color: var(--sm-danger-fg);
+  border-radius: var(--sm-radius-sm);
+  font-size: 13.5px;
+}
