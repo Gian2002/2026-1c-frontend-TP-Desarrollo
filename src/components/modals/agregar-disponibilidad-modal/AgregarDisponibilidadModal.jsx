@@ -1,11 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import Modal  from '../modal/Modal';
 import Button from '../../button/Button';
 
 import './AgregarDisponibilidadModal.css';
 
-const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const DIAS = [
+  { value: 'LUNES',     label: 'Lunes' },
+  { value: 'MARTES',    label: 'Martes' },
+  { value: 'MIERCOLES', label: 'Miércoles' },
+  { value: 'JUEVES',    label: 'Jueves' },
+  { value: 'VIERNES',   label: 'Viernes' },
+  { value: 'SABADO',    label: 'Sábado' },
+  { value: 'DOMINGO',   label: 'Domingo' },
+];
 
 const HORAS_INICIO = Array.from({ length: 11 }, (_, i) => String(i + 8).padStart(2, '0'));
 const HORAS_FIN    = Array.from({ length: 12 }, (_, i) => String(i + 8).padStart(2, '0'));
@@ -17,33 +25,36 @@ const FORM_INICIAL = {
   horaInicioM: '00',
   horaFinH:    '13',
   horaFinM:    '00',
-  modalidad:   'Presencial',
-  sede:        '',
-  servicio:    '',
+  sedeId:      '',
+  servicioValue: '',
 };
+
 
 function parsearDisponibilidad(disp) {
   if (!disp) return FORM_INICIAL;
-  const [inicio, fin]          = disp.horario.split(' a ');
-  const [horaInicioH, horaInicioM] = inicio.split(':');
-  const [horaFinH,    horaFinM]    = fin.split(':');
+  const [horaInicioH, horaInicioM] = disp.horaDesde.split(':');
+  const [horaFinH, horaFinM]       = disp.horaHasta.split(':');
+  const servicioValue = disp.especialidad
+    ? `esp:${disp.especialidad.id}`
+    : disp.practica
+      ? `pra:${disp.practica.id}`
+      : '';
   return {
-    dia:         disp.dia,
+    dia: disp.diaSemana,
     horaInicioH,
     horaInicioM,
     horaFinH,
     horaFinM,
-    modalidad:   disp.modalidad,
-    sede:        disp.sede,
-    servicio:    disp.servicio,
+    sedeId: disp.sede?.id || '',
+    servicioValue,
   };
 }
 
 function validar(form) {
   const errores = {};
-  if (!form.dia)      errores.dia      = 'Seleccioná un día';
-  if (!form.sede)     errores.sede     = 'Seleccioná una sede';
-  if (!form.servicio) errores.servicio = 'Elegí un servicio';
+  if (!form.dia)          errores.dia      = 'Seleccioná un día';
+  if (!form.sedeId)       errores.sede     = 'Seleccioná una sede';
+  if (!form.servicioValue) errores.servicio = 'Elegí un servicio';
 
   const inicio = `${form.horaInicioH}:${form.horaInicioM}`;
   const fin    = `${form.horaFinH}:${form.horaFinM}`;
@@ -58,8 +69,8 @@ export default function AgregarDisponibilidadModal({
   onClose,
   onConfirm,
   disponibilidadAEditar = null,
-  sedes    = [],
-  servicios = [],
+  sedes = [],      
+  servicios = [],  
 }) {
   const [form,    setForm]    = useState(FORM_INICIAL);
   const [errores, setErrores] = useState({});
@@ -108,9 +119,15 @@ export default function AgregarDisponibilidadModal({
       setErrores(nuevosErrores);
       return;
     }
+
+    const [tipo, id] = form.servicioValue.split(':');
+
     onConfirm({
-      ...form,
-      horario: `${form.horaInicioH}:${form.horaInicioM} a ${form.horaFinH}:${form.horaFinM}`,
+      diaSemana: form.dia,
+      horaDesde: `${form.horaInicioH}:${form.horaInicioM}`,
+      horaHasta: `${form.horaFinH}:${form.horaFinM}`,
+      sedeId: form.sedeId,
+      ...(tipo === 'esp' ? { especialidadId: id } : { practicaId: id }),
     });
     resetear();
     onClose();
@@ -121,8 +138,17 @@ export default function AgregarDisponibilidadModal({
   const inputClass = (campo) =>
     `agregar-disp__input${errores[campo] ? ' agregar-disp__input--error' : ''}`;
 
-  const horasFinDisponibles  = HORAS_FIN.filter((h) => h >= form.horaInicioH);
+  const horasFinDisponibles   = HORAS_FIN.filter((h) => h >= form.horaInicioH);
   const minutosFinDisponibles = form.horaFinH === '19' ? ['00'] : MINUTOS;
+
+
+  const opcionesServicio = useMemo(
+    () => servicios.map((s) => ({
+      value: s.tipo === 'Especialidad' ? `esp:${s.id}` : `pra:${s.id}`,
+      label: `${s.nombre} (${s.tipo})`,
+    })),
+    [servicios]
+  );
 
   return (
     <Modal
@@ -150,7 +176,7 @@ export default function AgregarDisponibilidadModal({
           <label className="agregar-disp__label">Día de la semana</label>
           <select name="dia" className={inputClass('dia')} value={form.dia} onChange={handleChange}>
             <option value="" disabled>Seleccioná un día</option>
-            {DIAS.map((d) => <option key={d} value={d}>{d}</option>)}
+            {DIAS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
           </select>
           {errores.dia && <span className="agregar-disp__error">{errores.dia}</span>}
         </div>
@@ -184,29 +210,20 @@ export default function AgregarDisponibilidadModal({
           </div>
         </div>
 
-        <div className="agregar-disp__row">
-          <div className="agregar-disp__group">
-            <label className="agregar-disp__label">Modalidad</label>
-            <select name="modalidad" className={inputClass('modalidad')} value={form.modalidad} onChange={handleChange}>
-              <option value="Presencial">Presencial</option>
-              <option value="Virtual">Virtual</option>
-            </select>
-          </div>
-          <div className="agregar-disp__group">
-            <label className="agregar-disp__label">Sede</label>
-            <select name="sede" className={inputClass('sede')} value={form.sede} onChange={handleChange}>
-              <option value="" disabled>Seleccioná la sede</option>
-              {sedes.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            {errores.sede && <span className="agregar-disp__error">{errores.sede}</span>}
-          </div>
+        <div className="agregar-disp__group">
+          <label className="agregar-disp__label">Sede</label>
+          <select name="sedeId" className={inputClass('sede')} value={form.sedeId} onChange={handleChange}>
+            <option value="" disabled>Seleccioná la sede</option>
+            {sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+          </select>
+          {errores.sede && <span className="agregar-disp__error">{errores.sede}</span>}
         </div>
 
         <div className="agregar-disp__group">
           <label className="agregar-disp__label">Servicio asociado</label>
-          <select name="servicio" className={inputClass('servicio')} value={form.servicio} onChange={handleChange}>
+          <select name="servicioValue" className={inputClass('servicio')} value={form.servicioValue} onChange={handleChange}>
             <option value="" disabled>Elegí un servicio</option>
-            {servicios.map((s) => <option key={s} value={s}>{s}</option>)}
+            {opcionesServicio.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
           {errores.servicio && <span className="agregar-disp__error">{errores.servicio}</span>}
         </div>
