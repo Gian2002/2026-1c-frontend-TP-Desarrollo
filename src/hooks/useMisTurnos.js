@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { useSession } from '../contexts/SessionContext';
+import useCurrentUserId from './useCurrentUserId';
 import {
   aceptarTurno,
   cancelarTurno,
@@ -46,8 +46,7 @@ function esTurnoVisible(turno, esMedico) {
 }
 
 export default function useMisTurnos({ filtros, variant = 'paciente' }) {
-  const { user } = useSession();
-  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const usuarioId = useCurrentUserId();
   const esMedico = variant === 'medico';
 
   const [turnos, setTurnos] = useState([]);
@@ -81,29 +80,27 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
       });
   }, [usuarioId, esMedico]);
 
+  // Reemplaza un turno de la lista con su versión actualizada por el backend.
+  const reemplazarTurno = (turnoId, respuesta) => {
+    const turnoActualizado = adaptarTurno(respuesta.data);
+    setTurnos((prev) =>
+      prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
+    );
+  };
+
   const reprogramarTurno = (turnoId, nuevaFechaHora, motivo = 'Reprogramación de turno') => {
     if (!turnoId || !nuevaFechaHora) return Promise.resolve();
 
     // Pega al backend y propaga el error para que el modal lo muestre inline.
     return reprogramarTurnoApi(turnoId, { usuarioId, nuevaFechaHora, motivo })
-      .then((respuesta) => {
-        const turnoActualizado = adaptarTurno(respuesta.data);
-        setTurnos((prev) =>
-          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
-        );
-      });
+      .then((respuesta) => reemplazarTurno(turnoId, respuesta));
   };
 
   const marcarTurnoRealizado = (turnoId) => {
     if (!turnoId) return;
 
     realizarTurno(turnoId, usuarioId)
-      .then((respuesta) => {
-        const turnoActualizado = adaptarTurno(respuesta.data);
-        setTurnos((prev) =>
-          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
-        );
-      })
+      .then((respuesta) => reemplazarTurno(turnoId, respuesta))
       .catch((error) => {
         console.error('Error al marcar turno como realizado:', error);
       });
@@ -113,12 +110,7 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
     if (!turnoId) return;
 
     aceptarTurno(turnoId, usuarioId)
-      .then((respuesta) => {
-        const turnoActualizado = adaptarTurno(respuesta.data);
-        setTurnos((prev) =>
-          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
-        );
-      })
+      .then((respuesta) => reemplazarTurno(turnoId, respuesta))
       .catch((error) => {
         console.error('Error al confirmar turno:', error);
       });
@@ -129,12 +121,7 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
 
     // Devolvemos la promesa y dejamos propagar el error para que el modal lo muestre.
     return cancelarTurno(turnoId, { usuarioId, motivo })
-      .then((respuesta) => {
-        const turnoActualizado = adaptarTurno(respuesta.data);
-        setTurnos((prev) =>
-          prev.map((turno) => (turno.id === turnoId ? turnoActualizado : turno))
-        );
-      });
+      .then((respuesta) => reemplazarTurno(turnoId, respuesta));
   };
 
   const turnosFiltrados = useMemo(() => {
@@ -195,25 +182,14 @@ export default function useMisTurnos({ filtros, variant = 'paciente' }) {
     [turnos, esMedico]
   );
 
-  const estadoOptions = useMemo(() => {
-    return crearOptionsDesdeValores(
-      turnosVisibles.map((turno) => turno.estado),
-      'Todos los estados'
-    );
-  }, [turnosVisibles]);
-
-  const sedeOptions = useMemo(() => {
-    return crearOptionsDesdeValores(
-      turnosVisibles.map((turno) => turno.sede),
-      'Todas las sedes'
-    );
-  }, [turnosVisibles]);
-
-  const especialidadOptions = useMemo(() => {
-    return crearOptionsDesdeValores(
-      turnosVisibles.map((turno) => turno.especialidad),
-      'Todas las especialidades'
-    );
+  const { estadoOptions, sedeOptions, especialidadOptions } = useMemo(() => {
+    const optionsDe = (campo, label) =>
+      crearOptionsDesdeValores(turnosVisibles.map((turno) => turno[campo]), label);
+    return {
+      estadoOptions: optionsDe('estado', 'Todos los estados'),
+      sedeOptions: optionsDe('sede', 'Todas las sedes'),
+      especialidadOptions: optionsDe('especialidad', 'Todas las especialidades'),
+    };
   }, [turnosVisibles]);
 
   return {

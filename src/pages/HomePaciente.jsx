@@ -8,10 +8,10 @@ import ReprogramarModal from '../components/modals/reprogramar-modal/Reprogramar
 import TurnoDetalleModal from '../components/modals/turno-detalle-modal/TurnoDetalleModal';
 import useConfirmModal from '../hooks/useConfirmModal';
 
-import ProximoTurnoCard from '../components/home/ProximoTurnoCard';
-import CoberturaCard from '../components/home/CoberturaCard';
-import QuickActionCard from '../components/home/QuickActionCard';
-import NotificacionItem from '../components/home/NotificacionItem';
+import ProximoTurnoCard from '../components/home-paciente/ProximoTurnoCard';
+import CoberturaCard from '../components/home-paciente/CoberturaCard';
+import QuickActionCard from '../components/home-paciente/QuickActionCard';
+import NotificacionItem from '../components/home-paciente/NotificacionItem';
 
 import useHomeDashboard from '../hooks/useHomeDashboard';
 import { useSession } from '../contexts/SessionContext';

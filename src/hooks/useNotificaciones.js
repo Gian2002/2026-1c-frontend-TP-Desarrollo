@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from '../contexts/SessionContext';
 import { getNotificacionesUsuario, marcarNotificacionLeida } from '../api/notificaciones';
+import { formatearFechaHoraLarga } from '../utils/formato';
 
 export default function useNotificaciones({ rol }) {
   const { user } = useSession() || {};
@@ -32,19 +33,10 @@ export default function useNotificaciones({ rol }) {
                 remitenteNombre = n.remitente.nombreUsuario;
               }
             }
-            let fechaFormateada = n.fechaHoraCreacion;
-            if (fechaFormateada) {
-              const d = new Date(fechaFormateada);
-              fechaFormateada = d.toLocaleString('es-AR', {
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit'
-              }).replace(',', '');
-            }
-
             return {
               id: n.id,
               mensaje: n.mensaje,
-              fecha: fechaFormateada,
+              fecha: formatearFechaHoraLarga(n.fechaHoraCreacion),
               leida: n.leida,
               remitente: remitenteNombre,
               turnoId: n.turnoId,

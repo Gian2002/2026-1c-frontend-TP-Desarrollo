@@ -1,3 +1,5 @@
+import { formatearFecha, formatearHora } from './formato';
+
 const ESTADO_LABEL = {
   RESERVADO: 'Pendiente',
   CONFIRMADO: 'Confirmado',
@@ -12,31 +14,6 @@ function idDe(valor) {
 
 function nombreDe(valor, fallback = '') {
   return valor?.nombre ?? valor?.descripcion ?? valor ?? fallback;
-}
-
-function formatearFecha(fechaHora) {
-  if (!fechaHora) return '';
-
-  const fecha = new Date(fechaHora);
-  if (Number.isNaN(fecha.getTime())) return '';
-
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const anio = fecha.getFullYear();
-
-  return `${dia}/${mes}/${anio}`;
-}
-
-function formatearHora(fechaHora) {
-  if (!fechaHora) return '';
-
-  const fecha = new Date(fechaHora);
-  if (Number.isNaN(fecha.getTime())) return '';
-
-  const hora = String(fecha.getHours()).padStart(2, '0');
-  const minutos = String(fecha.getMinutes()).padStart(2, '0');
-
-  return `${hora}:${minutos}`;
 }
 
 function adaptarPaciente(paciente = {}) {

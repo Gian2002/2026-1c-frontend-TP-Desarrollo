@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { useSession } from '../contexts/SessionContext';
+import useCurrentUserId from './useCurrentUserId';
 import { getPerfilPacienteDeUsuario } from '../api/usuarios';
 
 // Resuelve el paciente.id REAL del usuario logueado (vía su perfil).
 // El JWT trae el usuarioId; /turnos/disponibles y /pacientes/:id necesitan el paciente.id.
 export default function usePacienteActual() {
-  const { user } = useSession() || {};
-  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const usuarioId = useCurrentUserId();
 
   const [estado, setEstado] = useState({
     cargando: true,

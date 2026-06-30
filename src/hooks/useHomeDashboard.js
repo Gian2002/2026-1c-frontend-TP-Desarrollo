@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useSession } from '../contexts/SessionContext';
+import useCurrentUserId from './useCurrentUserId';
 import { getPerfilPacienteDeUsuario } from '../api/usuarios';
 import { getPacientePorId } from '../api/pacientes';
 import {
@@ -11,6 +11,8 @@ import {
 } from '../api/turnos';
 import { getNotificacionesUsuario } from '../api/notificaciones';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
+import { formatearFechaHoraLarga } from '../utils/formato';
+import { fechaHoraDeTurno } from '../utils/fechasTurnos';
 
 const NOTIFICACIONES_RECIENTES = 3;
 
@@ -24,17 +26,6 @@ function presentacionNotificacion(mensaje = '') {
   return { icono: 'bell', variant: 'info' };
 }
 
-function formatearFechaNotif(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d
-    .toLocaleString('es-AR', {
-      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-    })
-    .replace(',', '');
-}
-
 // Adapta una notificación del backend al shape que espera NotificacionItem.
 // El mensaje ya nombra al médico/paciente, así que no repetimos el remitente.
 function adaptarNotificacion(n) {
@@ -45,15 +36,9 @@ function adaptarNotificacion(n) {
     variant,
     leida: n.leida,
     titulo: n.mensaje,
-    tiempo: formatearFechaNotif(n.fechaHoraCreacion),
+    tiempo: formatearFechaHoraLarga(n.fechaHoraCreacion),
     turnoId: n.turnoId,
   };
-}
-
-function fechaDeTurno(turno) {
-  if (!turno?.fechaHora) return null;
-  const f = new Date(turno.fechaHora);
-  return Number.isNaN(f.getTime()) ? null : f;
 }
 
 // Etiqueta de cobertura para el próximo turno, según el plan del paciente y el costo final.
@@ -67,8 +52,7 @@ function etiquetaCobertura(paciente, costo) {
 // Dashboard del paciente: próximo turno + cobertura + próximos turnos + notificaciones.
 // Datos reales del backend, resueltos a partir del usuario logueado (JWT).
 export default function useHomeDashboard() {
-  const { user } = useSession() || {};
-  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const usuarioId = useCurrentUserId();
 
   const [estado, setEstado] = useState({
     cargando: true,
@@ -100,7 +84,7 @@ export default function useHomeDashboard() {
         const ahora = new Date();
         const futuros = turnos
           .filter((t) => t.estado !== 'Cancelado')
-          .map((t) => ({ turno: t, fecha: fechaDeTurno(t) }))
+          .map((t) => ({ turno: t, fecha: fechaHoraDeTurno(t) }))
           .filter(({ fecha }) => fecha && fecha >= ahora)
           .sort((a, b) => a.fecha - b.fecha)
           .map(({ turno }) => turno);
