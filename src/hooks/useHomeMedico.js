@@ -16,9 +16,8 @@ const DIAS = {
   DOMINGO: 'Domingo',
 };
 
+const ORDEN_DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 
-
-//TAL VEZ PASARLO A BACK??? I ON KNOW
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
 
 function fechaInicioDia(fecha) {
@@ -102,23 +101,39 @@ function adaptarMedico(data, turnos = []) {
   const especialidades = data.especialidades?.map((e) => e.nombre) || [];
   const practicas = data.practicas?.map((p) => p.nombre) || [];
 
-  const sedes = (data.sedes || []).map((sede) => {
-    const disponibilidades = data.disponibilidades?.filter(
-      (d) => d.sede?.id === sede.id
-    ) || [];
+  // Solo mostrar sedes que tengan al menos una disponibilidad asociada
+  const sedes = (data.sedes || [])
+    .map((sede) => {
+      const disponibilidades = (data.disponibilidades || []).filter(
+        (d) => d.sede?.id === sede.id
+      );
 
-    return {
-      nombre: sede.nombre,
-      direccion: sede.direccion,
-      dias: disponibilidades
-        .map((d) => DIAS[d.diaSemana] || d.diaSemana)
-        .join(', '),
-      virtual: false,
-    };
+      const diasUnicos = [...new Set(
+        disponibilidades.map((d) => DIAS[d.diaSemana] || d.diaSemana)
+      )];
+
+      return {
+        nombre: sede.nombre,
+        direccion: sede.direccion,
+        dias: diasUnicos.join(', '),
+        virtual: false,
+        _count: disponibilidades.length,
+      };
+    })
+    .filter((sede) => sede._count > 0)
+    .map(({ _count, ...sede }) => sede);
+
+  // Ordenar disponibilidades Lunes → Domingo, y dentro del mismo día por hora
+  const disponibilidadesOrdenadas = [...(data.disponibilidades || [])].sort((a, b) => {
+    const diaA = ORDEN_DIAS.indexOf(a.diaSemana);
+    const diaB = ORDEN_DIAS.indexOf(b.diaSemana);
+    if (diaA !== diaB) return diaA - diaB;
+    return a.horaDesde.localeCompare(b.horaDesde);
   });
 
-  const agendaSemanal = (data.disponibilidades || []).map((d) => ({
+  const agendaSemanal = disponibilidadesOrdenadas.map((d) => ({
     dia: DIAS[d.diaSemana] || d.diaSemana,
+    diaSemana: d.diaSemana,
     horario: `${d.horaDesde} a ${d.horaHasta}`,
     sede: d.sede?.nombre || '',
     servicio: d.especialidad?.nombre || d.practica?.nombre || '',
@@ -130,7 +145,7 @@ function adaptarMedico(data, turnos = []) {
       matricula: data.matricula,
       especialidades,
       modalidad: 'Atencion presencial',
-      email: data.usuario?.nombreUsuario || '',
+      email: data.usuario?.email || '',
     },
     sedes,
     especialidades,

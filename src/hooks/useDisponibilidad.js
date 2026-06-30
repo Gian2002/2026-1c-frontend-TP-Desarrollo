@@ -207,7 +207,7 @@ export default function useDisponibilidad() {
     eliminarServicio,
 
     stats,
-    sedes: catalogos.sedes,
+    sedes: medico?.sedes || [],
     serviciosDisponiblesParaAgregar,
   };
 }

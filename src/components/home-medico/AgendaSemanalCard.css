@@ -41,6 +41,9 @@
 .home-medico__tabla td.home-medico__td-dia {
   font-weight: 700;
   color: var(--sm-fg-1);
+  vertical-align: top;        /* ← día alineado arriba */
+  padding-top: var(--sm-space-4); /* ← ajustá si queda muy alto o bajo */
+  border-bottom: none; 
 }
 
 .home-medico__td-sede {
@@ -51,4 +54,10 @@
 
 .home-medico__td-sede svg {
   color: var(--sm-red);
+}
+
+.home-medico__semanal-empty {
+  margin: 0;
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-3);
 }

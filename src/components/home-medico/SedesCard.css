@@ -17,7 +17,7 @@
 
 .home-medico__sede-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sm-space-3);
   padding: var(--sm-space-3) 0;
   border-bottom: 1px solid var(--sm-border);
