@@ -16,7 +16,9 @@ apiClient.interceptors.request.use((config) => {
 
 // Si el backend responde 401 → redirige al login
 apiClient.interceptors.response.use(null, (error) => {
-  if (error.response?.status === 401) {
+  const esLoginRequest = error.config?.url?.includes('/login');
+
+  if (error.response?.status === 401 && !esLoginRequest) {
     localStorage.removeItem('token');
     window.location.href = '/login';
   }

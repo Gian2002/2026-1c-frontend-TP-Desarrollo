@@ -101,6 +101,7 @@ const handleLogin = () => {
           </div>
 
           <Button
+            type="button"
             variant="primary"
             className="login-card__submit"
             onClick={handleLogin}
