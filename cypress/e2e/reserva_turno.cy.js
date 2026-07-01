@@ -26,7 +26,7 @@ describe('Flujo E2E de Reserva de Turno (Mockeado)', () => {
     }).as('getPaciente');
   });
 
-  it('permite a un paciente loguearse, solicitar un turno, y a un médico confirmarlo', () => {
+  it('Paciente se loguea, solicita un turno, y el médico lo confirma', () => {
     // ==============================================
     // 1. FLUJO DEL PACIENTE
     // ==============================================
@@ -107,8 +107,9 @@ describe('Flujo E2E de Reserva de Turno (Mockeado)', () => {
       }
     }).as('reservarTurno');
 
-    // Confirmar y reservar
-    cy.contains('button', 'Finalizar selección').click();
+    // Abrir el carrito y confirmar
+    cy.contains('button', 'Ver resumen').click();
+    cy.contains('button', 'Confirmar').click();
     cy.wait('@reservarTurno');
 
     // Modal de "Resultado de la reserva"
@@ -207,7 +208,7 @@ describe('Flujo E2E de Reserva de Turno (Mockeado)', () => {
     }).as('turnosMedicoActualizados');
   });
 
-  it('Alternativa 1: Medico confirma, Paciente reprograma, Medico cancela', () => {
+  it('Medico confirma, Paciente reprograma, Medico cancela', () => {
     // Intercept global para login en este test
     cy.intercept('POST', '**/usuarios/login', (req) => {
       if (req.body.email === 'medico@test.com') req.reply({ token: doctorToken });
@@ -366,7 +367,7 @@ describe('Flujo E2E de Reserva de Turno (Mockeado)', () => {
     cy.contains('Cancelación: El turno con Doctora Susana').should('be.visible');
   });
 
-  it('Alternativa 2: Medico confirma, Paciente cancela', () => {
+  it('Medico confirma, Paciente cancela', () => {
     // Intercept global para login en este test
     cy.intercept('POST', '**/usuarios/login', (req) => {
       if (req.body.email === 'medico@test.com') req.reply({ token: doctorToken });
