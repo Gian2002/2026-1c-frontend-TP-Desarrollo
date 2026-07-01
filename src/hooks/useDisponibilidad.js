@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useSession } from '../contexts/SessionContext';
 import useCatalogos from './useCatalogos';
-import { getMedicoPorId } from '../api/medicos';
+import { getMedicoPorId, actualizarMedico } from '../api/medicos';
 import { getPerfilMedicoDeUsuario } from '../api/usuarios';
 import { mensajeDeError } from '../api/client';
 import { ORDEN_DIAS } from '../utils/diasSemana';
@@ -97,10 +97,12 @@ export default function useDisponibilidad() {
       .then(() => cargarMedico());
   };
 
+  // Alta primero, baja después: si el alta falla (p. ej. sede/servicio inválido)
+  // el bloque original queda intacto en vez de perderse.
   const editarDisponibilidad = (bloqueViejo, datosNuevos) => {
     if (!medico) return Promise.resolve();
-    return eliminarDisponibilidadApi(medico.id, bloqueViejo.id)
-      .then(() => agregarDisponibilidades(medico.id, [armarBloque(datosNuevos)]))
+    return agregarDisponibilidades(medico.id, [armarBloque(datosNuevos)])
+      .then(() => eliminarDisponibilidadApi(medico.id, bloqueViejo.id))
       .then(() => cargarMedico());
   };
 
@@ -118,6 +120,27 @@ export default function useDisponibilidad() {
       ? eliminarEspecialidadMedico(medico.id, id)
       : eliminarPracticaMedico(medico.id, id);
     return accion.then(() => cargarMedico());
+  };
+
+  // Las sedes no tienen endpoint de alta/baja por médico (a diferencia de
+  // especialidades y prácticas). Se gestionan reenviando la lista completa de
+  // ids con PUT /medicos/:id, que hace un update parcial del campo `sedes`.
+  const idsSedesActuales = () =>
+    (medico?.sedes || []).map((s) => String(s.id));
+
+  const agregarSede = (sedeId) => {
+    if (!medico) return Promise.resolve();
+    const ids = idsSedesActuales();
+    if (ids.includes(String(sedeId))) return Promise.resolve();
+    return actualizarMedico(medico.id, { sedes: [...ids, String(sedeId)] })
+      .then(() => cargarMedico());
+  };
+
+  const eliminarSede = (sede) => {
+    if (!medico) return Promise.resolve();
+    const ids = idsSedesActuales().filter((id) => id !== String(sede.id));
+    return actualizarMedico(medico.id, { sedes: ids })
+      .then(() => cargarMedico());
   };
 
   const disponibilidadOrdenada = useMemo(() => {
@@ -171,6 +194,30 @@ export default function useDisponibilidad() {
     return [...esp, ...pra];
   }, [servicios, catalogos.especialidades, catalogos.practicas]);
 
+  // Sedes propias del médico, enriquecidas con la dirección del catálogo
+  // (el DTO embebido del médico solo trae id y nombre).
+  const sedes = useMemo(() => {
+    const catalogoSedes = new Map(catalogos.sedes.map((s) => [String(s.id), s]));
+    return (medico?.sedes || []).map((s) => ({
+      id: s.id,
+      nombre: s.nombre,
+      direccion: catalogoSedes.get(String(s.id))?.direccion,
+    }));
+  }, [medico, catalogos.sedes]);
+
+  // Sedes del catálogo que el médico todavía no tiene asociadas.
+  const sedesDisponiblesParaAgregar = useMemo(() => {
+    const yaTiene = new Set((medico?.sedes || []).map((s) => String(s.id)));
+    return catalogos.sedes.filter((s) => !yaTiene.has(String(s.id)));
+  }, [medico, catalogos.sedes]);
+
+  // Ids de sedes referenciadas por alguna disponibilidad: no se pueden quitar
+  // sin dejar disponibilidades apuntando a una sede que el médico ya no tiene.
+  const sedesEnUso = useMemo(
+    () => new Set((medico?.disponibilidades || []).map((d) => String(d.sede?.id)).filter(Boolean)),
+    [medico]
+  );
+
   const stats = useMemo(() => {
     if (!medico) return { sedesActivas: 0, bloquesHorarios: 0, serviciosActivos: 0 };
     const sedesUnicas = new Set((medico.disponibilidades || []).map((d) => d.sede?.id).filter(Boolean));
@@ -197,9 +244,13 @@ export default function useDisponibilidad() {
     eliminarDisponibilidad,
     agregarServicio,
     eliminarServicio,
+    agregarSede,
+    eliminarSede,
 
     stats,
-    sedes: medico?.sedes || [],
+    sedes,
+    sedesDisponiblesParaAgregar,
+    sedesEnUso,
     serviciosDisponiblesParaAgregar,
   };
 }

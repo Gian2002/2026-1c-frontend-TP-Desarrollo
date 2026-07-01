@@ -6,8 +6,10 @@ import ResumenMedicoCard          from '../components/disponibilidad/ResumenMedi
 import EstadisticasCard           from '../components/disponibilidad/EstadisticasCard';
 import DisponibilidadMedicaCard   from '../components/disponibilidad/DisponibilidadMedicaCard';
 import GestionServiciosCard       from '../components/disponibilidad/GestionServiciosCard';
+import GestionSedesCard           from '../components/disponibilidad/GestionSedesCard';
 import AgregarDisponibilidadModal from '../components/modals/agregar-disponibilidad-modal/AgregarDisponibilidadModal';
 import AgregarServicioModal       from '../components/modals/agregar-servicio-modal/AgregarServicioModal';
+import AgregarSedeModal           from '../components/modals/agregar-sede-modal/AgregarSedeModal';
 import Card from '../components/card/Card';
 
 import useDisponibilidad from '../hooks/useDisponibilidad';
@@ -17,6 +19,7 @@ import '../styles/pages/DisponibilidadYServicios.css';
 export default function DisponibilidadYServicios() {
   const [modalDisp,     setModalDisp]     = useState(null);
   const [modalServicio, setModalServicio] = useState(false);
+  const [modalSede,     setModalSede]     = useState(false);
 
   const {
     medico,
@@ -32,8 +35,12 @@ export default function DisponibilidadYServicios() {
     editarDisponibilidad,
     eliminarServicio,
     agregarServicio,
+    agregarSede,
+    eliminarSede,
     stats,
     sedes,
+    sedesDisponiblesParaAgregar,
+    sedesEnUso,
     serviciosDisponiblesParaAgregar,
   } = useDisponibilidad();
 
@@ -91,6 +98,13 @@ export default function DisponibilidadYServicios() {
           onEliminar={eliminarDisponibilidad}
         />
 
+        <GestionSedesCard
+          sedes={sedes}
+          sedesEnUso={sedesEnUso}
+          onAgregar={() => setModalSede(true)}
+          onEliminar={eliminarSede}
+        />
+
         <GestionServiciosCard
           servicios={serviciosFiltrados}
           tabActivo={tabServicios}
@@ -114,6 +128,13 @@ export default function DisponibilidadYServicios() {
         onClose={() => setModalServicio(false)}
         onConfirm={agregarServicio}
         servicios={serviciosDisponiblesParaAgregar}
+      />
+
+      <AgregarSedeModal
+        open={modalSede}
+        onClose={() => setModalSede(false)}
+        onConfirm={agregarSede}
+        sedes={sedesDisponiblesParaAgregar}
       />
     </main>
   );

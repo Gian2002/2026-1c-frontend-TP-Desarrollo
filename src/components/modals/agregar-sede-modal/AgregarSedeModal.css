@@ -1,0 +1,43 @@
+.agregar-sede__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-4);
+}
+
+.agregar-sede__subtitle {
+  margin: 0;
+}
+
+.agregar-sede__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-2);
+  flex: 1;
+}
+
+.agregar-sede__label {
+  font: var(--sm-label);
+  color: var(--sm-fg-2);
+}
+
+.agregar-sede__input {
+  padding: var(--sm-space-3);
+  border: 1px solid var(--sm-border);
+  border-radius: var(--sm-radius-md);
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-1);
+  background: var(--sm-bg-surface);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+
+.agregar-sede__input--error {
+  border-color: var(--sm-danger-fg);
+}
+
+.agregar-sede__error {
+  font: var(--sm-caption);
+  color: var(--sm-danger-fg);
+}
