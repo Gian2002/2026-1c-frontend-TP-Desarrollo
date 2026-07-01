@@ -23,8 +23,6 @@ const MOTIVOS_MEDICO = [
   'Otro motivo',
 ];
 
-// Modal de cancelación con un desplegable de motivos.
-// `onConfirmar(motivo)` debe devolver una promesa: si resuelve, cierra; si falla, muestra el error.
 export default function CancelarTurnoModal({ open, onClose, onConfirmar, variant = 'paciente' }) {
   const MOTIVOS = variant === 'medico' ? MOTIVOS_MEDICO : MOTIVOS_PACIENTE;
 
@@ -32,7 +30,6 @@ export default function CancelarTurnoModal({ open, onClose, onConfirmar, variant
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState(null);
 
-  // Al abrir, arranca limpio.
   useEffect(() => {
     if (open) {
       const motivosVariant = variant === 'medico' ? MOTIVOS_MEDICO : MOTIVOS_PACIENTE;

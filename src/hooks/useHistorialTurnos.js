@@ -7,7 +7,6 @@ export default function useHistorialTurnos({ pacienteId, busqueda, estado }) {
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    // Sin usuarioId no podemos consultar el historial: cortamos la carga y dejamos lista vacía.
     if (!pacienteId) {
       setTurnos([]);
       setCargando(false);
@@ -35,7 +34,6 @@ export default function useHistorialTurnos({ pacienteId, busqueda, estado }) {
     };
   }, [pacienteId]);
 
-  // Filtrado derivado en render (no es un side effect → no va en useEffect).
   const texto = (busqueda || '').trim().toLowerCase();
 
   const turnosFiltrados = turnos.filter((turno) => {

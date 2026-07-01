@@ -61,9 +61,9 @@ export default function useDisponibilidad() {
   diaSemana: datos.diaSemana,
   horaDesde: datos.horaDesde,
   horaHasta: datos.horaHasta,
-  sede: datos.sedeId,           // ← sedeId → sede
-  ...(datos.especialidadId ? { especialidad: datos.especialidadId } : {}),  // ← especialidadId → especialidad
-  ...(datos.practicaId ? { practica: datos.practicaId } : {}),              // ← practicaId → practica
+  sede: datos.sedeId,          
+  ...(datos.especialidadId ? { especialidad: datos.especialidadId } : {}),  
+  ...(datos.practicaId ? { practica: datos.practicaId } : {}),              
 });
 
   const agregarDisponibilidad = (datos) => {

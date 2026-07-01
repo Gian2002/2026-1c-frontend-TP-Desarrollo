@@ -41,8 +41,8 @@
 .home-medico__tabla td.home-medico__td-dia {
   font-weight: 700;
   color: var(--sm-fg-1);
-  vertical-align: top;        /* ← día alineado arriba */
-  padding-top: var(--sm-space-4); /* ← ajustá si queda muy alto o bajo */
+  vertical-align: top;        
+  padding-top: var(--sm-space-4);
   border-bottom: none; 
 }
 

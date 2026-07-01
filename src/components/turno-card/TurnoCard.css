@@ -6,13 +6,11 @@
   align-items: center;
 }
 
-/* El médico no ve el costo, así que su grilla no reserva esa columna.
-   Le damos más espacio a la columna de acciones para que entren los 4 botones en una fila. */
+
 .turno-card--medico {
   grid-template-columns: 96px 2.2fr 1.6fr 120px 4fr;
 }
 
-/* Gap más ajustado entre botones solo en la vista del médico (tiene más acciones). */
 .turno-card--medico .turno-card__acciones {
   gap: 4px;
 }
@@ -188,7 +186,6 @@
   }
 }
 
-/* Chip de precio: etiqueta redondeada con fondo rojo suave, en su propia columna. */
 .turno-card__costo {
   display: inline-flex;
   align-items: center;

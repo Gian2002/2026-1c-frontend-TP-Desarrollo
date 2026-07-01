@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPacientePorId } from '../api/pacientes';
 
-// Adapta la respuesta de GET /pacientes/:id a la forma que espera DetallePaciente.
-// Importante: conservamos usuarioId (data.usuario.id) porque el endpoint de turnos
-// del paciente (/pacientes/:usuarioId/turnos) busca por el id del USUARIO, no por el _id del paciente.
 function adaptarPacienteDetalle(data = {}) {
   const usuario = data.usuario || {};
 

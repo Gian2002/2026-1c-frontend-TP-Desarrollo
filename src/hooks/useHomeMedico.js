@@ -102,14 +102,12 @@ function adaptarMedico(data, turnos = []) {
   const especialidades = data.especialidades?.map((e) => e.nombre) || [];
   const practicas = data.practicas?.map((p) => p.nombre) || [];
 
-  // Solo mostrar sedes que tengan al menos una disponibilidad asociada
   const sedes = (data.sedes || [])
     .map((sede) => {
       const disponibilidades = (data.disponibilidades || []).filter(
         (d) => d.sede?.id === sede.id
       );
 
-      // Deduplicar y ordenar días Lunes → Domingo
       const diasUnicos = [...new Set(
         disponibilidades.map((d) => DIAS[d.diaSemana] || d.diaSemana)
       )].sort((a, b) => ORDEN_DIAS_LABEL.indexOf(a) - ORDEN_DIAS_LABEL.indexOf(b));
@@ -125,7 +123,6 @@ function adaptarMedico(data, turnos = []) {
     .filter((sede) => sede._count > 0)
     .map(({ _count, ...sede }) => sede);
 
-  // Ordenar disponibilidades Lunes → Domingo, y dentro del mismo día por hora
   const disponibilidadesOrdenadas = [...(data.disponibilidades || [])].sort((a, b) => {
     const diaA = ORDEN_DIAS.indexOf(a.diaSemana);
     const diaB = ORDEN_DIAS.indexOf(b.diaSemana);
