@@ -36,16 +36,18 @@ export default function DetallePaciente() {
     error: errorPaciente,
   } = usePacienteDetalle(id);
 
+  const usuarioId = paciente?.usuarioId;
+
   const {
     stats,
     cargando: cargandoStats,
-  } = usePacienteStats(id);
+  } = usePacienteStats(usuarioId);
 
   const {
     turnos,
     cargando: cargandoTurnos,
   } = useHistorialTurnos({
-    pacienteId: id,
+    pacienteId: usuarioId,
     busqueda: busquedaTurnos,
     estado: estadoTurnos,
   });

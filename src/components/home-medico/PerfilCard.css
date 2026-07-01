@@ -90,8 +90,6 @@
   align-self: flex-start;
 }
 
-/* En mobile el botón (texto largo y nowrap) fuerza el ancho de la card; lo dejamos
-   ocupar todo el ancho y envolver el texto para que la card pueda achicarse. */
 @media (max-width: 560px) {
   .home-medico__perfil .sm-btn {
     align-self: stretch;
@@ -99,4 +97,8 @@
     text-align: center;
     justify-content: center;
   }
+}
+
+.home-medico__perfil-id .sm-pill {
+  align-self: flex-start;
 }

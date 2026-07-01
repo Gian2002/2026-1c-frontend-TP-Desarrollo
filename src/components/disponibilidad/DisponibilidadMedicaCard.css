@@ -110,10 +110,16 @@
 .tabla-disp__tabla tr:last-child td {
   border-bottom: none;
 }
+.tabla-disp__tr-nuevo-dia td {
+  border-top: 2px solid var(--sm-border);
+}
 
 .tabla-disp__tabla .tabla-disp__td-dia {
   font-weight: 800;
   color: var(--sm-fg-1);
+  vertical-align: top;
+  padding-top: var(--sm-space-4);
+  border-bottom: none;
 }
 
 .tabla-disp__sede {
@@ -194,4 +200,17 @@
   align-items: center;
   gap: var(--sm-space-2);
   margin: 0;
+}
+
+.tabla-disp__vacio {
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sm-fg-3);
+}
+
+.tabla-disp__vacio p {
+  margin: 0;
+  font-size: 14px;
 }

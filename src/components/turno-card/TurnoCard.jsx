@@ -106,7 +106,6 @@ function TurnoActions({
 
   const handleConfirmarCancelar = (motivo) => {
     if (!onCancelarTurno) return Promise.resolve();
-    // Devuelve la promesa: el modal cierra si resuelve y muestra el error si falla.
     return onCancelarTurno(cancelModal.context?.id, motivo).then((res) => {
       if (onFeedback) onFeedback('Turno cancelado exitosamente');
       return res;
@@ -137,7 +136,6 @@ function TurnoActions({
 
   const handleConfirmarReprogramacion = (nuevaFechaHora) => {
     if (!onReprogramarTurno) return Promise.resolve();
-    // Devuelve la promesa: el modal cierra si resuelve y muestra el error si falla.
     return onReprogramarTurno(turno.id, nuevaFechaHora).then((res) => {
       if (onFeedback) onFeedback('Turno reprogramado exitosamente');
       return res;
@@ -213,6 +211,7 @@ function TurnoActions({
         open={cancelModal.isOpen}
         onClose={cancelModal.closeModal}
         onConfirmar={handleConfirmarCancelar}
+        variant={variant}
       />
 
       <ReprogramarModal
@@ -251,11 +250,13 @@ export default function TurnoCard({
         <TurnoInfoPaciente turno={turno} />
       )}
 
-      <div className="turno-card__costo-col">
-        {costoFormateado && (
-          <span className="turno-card__costo">{costoFormateado}</span>
-        )}
-      </div>
+      {!esMedico && (
+        <div className="turno-card__costo-col">
+          {costoFormateado && (
+            <span className="turno-card__costo">{costoFormateado}</span>
+          )}
+        </div>
+      )}
 
       <div className="turno-card__estado">
         <Pill variant={ESTADO_VARIANT[turno.estado] || 'neutral'}>

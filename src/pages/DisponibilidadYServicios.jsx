@@ -8,6 +8,7 @@ import DisponibilidadMedicaCard   from '../components/disponibilidad/Disponibili
 import GestionServiciosCard       from '../components/disponibilidad/GestionServiciosCard';
 import AgregarDisponibilidadModal from '../components/modals/agregar-disponibilidad-modal/AgregarDisponibilidadModal';
 import AgregarServicioModal       from '../components/modals/agregar-servicio-modal/AgregarServicioModal';
+import Card from '../components/card/Card';
 
 import useDisponibilidad from '../hooks/useDisponibilidad';
 
@@ -15,14 +16,14 @@ import '../styles/pages/DisponibilidadYServicios.css';
 
 export default function DisponibilidadYServicios() {
   const [modalDisp,     setModalDisp]     = useState(null);
-  const [modalServicio, setModalServicio] = useState(null);
+  const [modalServicio, setModalServicio] = useState(false);
 
   const {
     medico,
-    disponibilidadFiltrada,
+    cargando,
+    error,
+    disponibilidad,
     serviciosFiltrados,
-    tabDisponibilidad,
-    setTabDisponibilidad,
     tabServicios,
     setTabServicios,
     eliminarDisponibilidad,
@@ -30,23 +31,44 @@ export default function DisponibilidadYServicios() {
     editarDisponibilidad,
     eliminarServicio,
     agregarServicio,
-    editarServicio,
     stats,
-    sedesDisponibles,
-    serviciosNombres,
+    sedes,
+    serviciosDisponiblesParaAgregar,
   } = useDisponibilidad();
 
   const modoEditarDisp = modalDisp !== null && modalDisp !== 'agregar';
   const dispAEditar    = modoEditarDisp ? modalDisp : null;
   const handleConfirmarDisp = modoEditarDisp
-    ? (datos) => editarDisponibilidad(modalDisp.id, datos)
+    ? (datosNuevos) => editarDisponibilidad(modalDisp, datosNuevos)
     : agregarDisponibilidad;
 
-  const modoEditarServ  = modalServicio !== null && modalServicio !== 'agregar';
-  const servAEditar     = modoEditarServ ? modalServicio : null;
-  const handleConfirmarServ = modoEditarServ
-    ? (datos) => editarServicio(modalServicio.id, datos)
-    : agregarServicio;
+  if (cargando) {
+    return (
+      <main>
+        <PageHeader
+          title="Disponibilidad y servicios"
+          subtitle="Gestioná tu agenda semanal, las sedes donde atendés y los servicios que ofrecés."
+        />
+        <Card className="turnos-feedback">
+          Cargando disponibilidad y servicios...
+        </Card>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <PageHeader
+          title="Disponibilidad y servicios"
+          subtitle="Gestioná tu agenda semanal, las sedes donde atendés y los servicios que ofrecés."
+        />
+        <Card className="turnos-feedback turnos-feedback--error">
+          {error}
+        </Card>
+      </main>
+    );
+  }
 
   return (
     <main>
@@ -62,11 +84,9 @@ export default function DisponibilidadYServicios() {
 
       <div className="disponibilidad">
         <DisponibilidadMedicaCard
-          disponibilidad={disponibilidadFiltrada}
-          tabActivo={tabDisponibilidad}
-          onCambiarTab={setTabDisponibilidad}
+          disponibilidad={disponibilidad}
           onAgregar={() => setModalDisp('agregar')}
-          onEditar={(row) => setModalDisp(row)}
+          onEditar={(bloque) => setModalDisp(bloque)}
           onEliminar={eliminarDisponibilidad}
         />
 
@@ -74,8 +94,7 @@ export default function DisponibilidadYServicios() {
           servicios={serviciosFiltrados}
           tabActivo={tabServicios}
           onCambiarTab={setTabServicios}
-          onAgregar={() => setModalServicio('agregar')}
-          onEditar={(serv) => setModalServicio(serv)}
+          onAgregar={() => setModalServicio(true)}
           onEliminar={eliminarServicio}
         />
       </div>
@@ -85,16 +104,15 @@ export default function DisponibilidadYServicios() {
         onClose={() => setModalDisp(null)}
         onConfirm={handleConfirmarDisp}
         disponibilidadAEditar={dispAEditar}
-        sedes={sedesDisponibles}
-        servicios={serviciosNombres}
+        sedes={sedes}
+        servicios={serviciosFiltrados}
       />
 
       <AgregarServicioModal
-        open={modalServicio !== null}
-        onClose={() => setModalServicio(null)}
-        onConfirm={handleConfirmarServ}
-        servicioAEditar={servAEditar}
-        sedes={sedesDisponibles}
+        open={modalServicio}
+        onClose={() => setModalServicio(false)}
+        onConfirm={agregarServicio}
+        servicios={serviciosDisponiblesParaAgregar}
       />
     </main>
   );

@@ -1,5 +1,20 @@
 import { useEffect, useState } from 'react';
-import { obtenerPacienteMock } from '../mocks/pacienteMock';
+import { getPacientePorId } from '../api/pacientes';
+
+function adaptarPacienteDetalle(data = {}) {
+  const usuario = data.usuario || {};
+
+  return {
+    id: data.id ?? data._id ?? '',
+    usuarioId: usuario.id ?? usuario._id ?? '',
+    nombre: data.nombre ?? usuario.nombre ?? 'Paciente',
+    dni: data.dni ?? usuario.dni ?? '',
+    fechaNacimiento: data.fechaNacimiento ?? '',
+    edad: data.edad ?? '',
+    obraSocial: data.obraSocial?.nombre ?? data.obraSocial ?? '',
+    plan: data.plan?.nombre ?? data.plan ?? '',
+  };
+}
 
 export default function usePacienteDetalle(id) {
   const [paciente, setPaciente] = useState(null);
@@ -9,20 +24,29 @@ export default function usePacienteDetalle(id) {
   useEffect(() => {
     if (!id) return;
 
+    let activo = true;
+
     setCargando(true);
     setError(null);
 
-    obtenerPacienteMock(id)
-      .then((pacienteObtenido) => {
-        setPaciente(pacienteObtenido);
+    getPacientePorId(id)
+      .then((data) => {
+        if (!activo) return;
+        setPaciente(adaptarPacienteDetalle(data));
       })
-      .catch((error) => {
-        setError(error.message);
+      .catch((err) => {
+        if (!activo) return;
+        console.error('Error al cargar el paciente:', err);
+        setError('No pudimos encontrar ese paciente.');
         setPaciente(null);
       })
       .finally(() => {
-        setCargando(false);
+        if (activo) setCargando(false);
       });
+
+    return () => {
+      activo = false;
+    };
   }, [id]);
 
   return {

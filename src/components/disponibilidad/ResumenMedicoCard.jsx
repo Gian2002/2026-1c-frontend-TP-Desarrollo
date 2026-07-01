@@ -20,7 +20,7 @@ export default function ResumenMedicoCard({ medico }) {
         <div className="resumen-medico__info">
           <p className="resumen-medico__nombre">{medico.nombre}</p>
           <p className="resumen-medico__esp sm-muted">
-            {medico.especialidades.join(' · ')}
+            {medico.especialidades.map((e) => e.nombre).join(' · ')}
           </p>
           <Pill variant="success">Perfil activo</Pill>
         </div>

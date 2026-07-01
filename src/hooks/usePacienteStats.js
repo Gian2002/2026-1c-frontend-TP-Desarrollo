@@ -1,21 +1,77 @@
 import { useEffect, useState } from 'react';
-import { obtenerPacienteStatsMock } from '../mocks/pacienteStatsMock.js';
+import { obtenerTurnosPaciente } from '../api/turnos';
+import { adaptarListaTurnos } from '../utils/adaptarTurno';
 
-export default function usePacienteStats() {
+const STATS_VACIAS = {
+  turnosRealizados: 0,
+  turnosCancelados: 0,
+  proximoTurno: '—',
+  ultimaConsulta: '—',
+};
+
+function calcularStats(turnos) {
+  const ahora = Date.now();
+
+  let realizados = 0;
+  let cancelados = 0;
+  let proximo = null;
+  let ultima = null;
+
+  turnos.forEach((turno) => {
+    if (turno.estado === 'Realizado') realizados += 1;
+    if (turno.estado === 'Cancelado') cancelados += 1;
+
+    const ts = turno.fechaHora ? new Date(turno.fechaHora).getTime() : NaN;
+    if (Number.isNaN(ts)) return;
+
+    if (ts >= ahora && turno.estado !== 'Cancelado' && turno.estado !== 'Realizado') {
+      if (!proximo || ts < proximo.ts) proximo = { ts, fecha: turno.fecha };
+    }
+
+    if (turno.estado === 'Realizado') {
+      if (!ultima || ts > ultima.ts) ultima = { ts, fecha: turno.fecha };
+    }
+  });
+
+  return {
+    turnosRealizados: realizados,
+    turnosCancelados: cancelados,
+    proximoTurno: proximo?.fecha || '—',
+    ultimaConsulta: ultima?.fecha || '—',
+  };
+}
+
+export default function usePacienteStats(id) {
   const [stats, setStats] = useState(null);
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
+    if (!id) {
+      setStats(STATS_VACIAS);
+      setCargando(false);
+      return undefined;
+    }
+
+    let activo = true;
     setCargando(true);
 
-    obtenerPacienteStatsMock()
-      .then((statsData) => {
-        setStats(statsData);
+    obtenerTurnosPaciente(id)
+      .then(adaptarListaTurnos)
+      .then((turnos) => {
+        if (activo) setStats(calcularStats(turnos));
+      })
+      .catch((err) => {
+        console.error('Error al calcular las stats del paciente:', err);
+        if (activo) setStats(STATS_VACIAS);
       })
       .finally(() => {
-        setCargando(false);
+        if (activo) setCargando(false);
       });
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [id]);
 
   return {
     stats,

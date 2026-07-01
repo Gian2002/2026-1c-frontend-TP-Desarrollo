@@ -73,3 +73,9 @@
   font-size: 16px;
   font-weight: 700;
 }
+
+.home-medico__cat-empty {
+  margin: 0;
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-3);
+}

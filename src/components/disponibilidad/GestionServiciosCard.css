@@ -183,3 +183,16 @@
 .tabla-serv__btn-del:hover {
   opacity: 0.7;
 }
+
+.tabla-serv__vacio {
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sm-fg-3);
+}
+
+.tabla-serv__vacio p {
+  margin: 0;
+  font-size: 14px;
+}

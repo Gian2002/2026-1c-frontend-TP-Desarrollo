@@ -7,7 +7,7 @@ import { mensajeDeError } from '../../../api/client';
 
 import './CancelarTurnoModal.css';
 
-const MOTIVOS = [
+const MOTIVOS_PACIENTE = [
   'No puedo asistir',
   'Ya no necesito el turno',
   'Conseguí otro turno',
@@ -15,21 +15,29 @@ const MOTIVOS = [
   'Otro motivo',
 ];
 
-// Modal de cancelación con un desplegable de motivos.
-// `onConfirmar(motivo)` debe devolver una promesa: si resuelve, cierra; si falla, muestra el error.
-export default function CancelarTurnoModal({ open, onClose, onConfirmar }) {
+const MOTIVOS_MEDICO = [
+  'Imprevisto del profesional',
+  'Reprogramación de agenda',
+  'Emergencia médica',
+  'El paciente no puede asistir',
+  'Otro motivo',
+];
+
+export default function CancelarTurnoModal({ open, onClose, onConfirmar, variant = 'paciente' }) {
+  const MOTIVOS = variant === 'medico' ? MOTIVOS_MEDICO : MOTIVOS_PACIENTE;
+
   const [motivo, setMotivo] = useState(MOTIVOS[0]);
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState(null);
 
-  // Al abrir, arranca limpio.
   useEffect(() => {
     if (open) {
-      setMotivo(MOTIVOS[0]);
+      const motivosVariant = variant === 'medico' ? MOTIVOS_MEDICO : MOTIVOS_PACIENTE;
+      setMotivo(motivosVariant[0]);
       setConfirmando(false);
       setError(null);
     }
-  }, [open]);
+  }, [open, variant]);
 
   const handleConfirmar = () => {
     setConfirmando(true);

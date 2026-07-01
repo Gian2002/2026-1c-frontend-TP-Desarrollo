@@ -6,6 +6,15 @@
   align-items: center;
 }
 
+
+.turno-card--medico {
+  grid-template-columns: 96px 2.2fr 1.6fr 120px 4fr;
+}
+
+.turno-card--medico .turno-card__acciones {
+  gap: 4px;
+}
+
 .turno-card__hora {
   min-height: 86px;
   border-radius: var(--sm-radius-lg);
@@ -177,7 +186,6 @@
   }
 }
 
-/* Chip de precio: etiqueta redondeada con fondo rojo suave, en su propia columna. */
 .turno-card__costo {
   display: inline-flex;
   align-items: center;
