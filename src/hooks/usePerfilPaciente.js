@@ -6,14 +6,6 @@ import { obtenerTurnosPaciente } from '../api/turnos';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
 import { parseFechaHoraTurno } from '../utils/fechasTurnos';
 
-// "1990-05-20T..." → "20/05/1990" (parseo manual para no depender del huso horario).
-function formatearFechaNacimiento(valor) {
-  if (!valor) return '';
-  const [anio, mes, dia] = String(valor).slice(0, 10).split('-');
-  if (!anio || !mes || !dia) return String(valor);
-  return `${dia}/${mes}/${anio}`;
-}
-
 function calcularEdad(valor) {
   const [anio, mes, dia] = String(valor || '').slice(0, 10).split('-').map(Number);
   if (!anio) return '';
@@ -30,7 +22,7 @@ function adaptarPacientePerfil(dto = {}) {
     id: dto.id,
     nombre: dto.nombre || '',
     dni: dto.dni || '',
-    fechaNacimiento: formatearFechaNacimiento(dto.fechaNacimiento),
+    fechaNacimiento: dto.fechaNacimiento || '',
     edad: calcularEdad(dto.fechaNacimiento),
     obraSocial: dto.obraSocial?.nombre || '',
     obraSocialId: dto.obraSocial?.id || '',

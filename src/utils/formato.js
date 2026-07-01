@@ -78,3 +78,13 @@ export function formatearFechaHoraLarga(iso) {
   const p = partesEnAR(iso);
   return p ? `${p.dia}/${p.mes}/${p.anio} ${p.hora}:${p.minuto}` : '';
 }
+
+// Fecha de nacimiento a "DD/MM/YYYY". Acepta ISO ("1990-05-20T00:00:00.000Z"),
+// "YYYY-MM-DD" o un valor ya en "DD/MM/YYYY" (idempotente). Parseo manual sobre la
+// parte de fecha para que no dependa del huso horario (un nacimiento no tiene hora).
+export function formatearFechaNacimiento(valor) {
+  if (!valor) return '';
+  const [anio, mes, dia] = String(valor).slice(0, 10).split('-');
+  if (!anio || !mes || !dia) return String(valor); // ya venía formateado (ej. DD/MM/YYYY)
+  return `${dia}/${mes}/${anio}`;
+}

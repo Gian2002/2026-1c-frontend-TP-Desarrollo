@@ -8,6 +8,21 @@ import { formatearFechaHora } from '../../../utils/formato';
 
 import './ReprogramarModal.css';
 
+// Como acá el médico, servicio y sede están fijos (son los del turno a reprogramar),
+// dos slots son el mismo horario si apuntan al mismo instante. El backend puede
+// devolverlos repetidos (con distinto formato de fecha), así que los colapsamos por
+// instante para no listar el mismo horario dos veces.
+function deduplicarPorInstante(resultados) {
+  const vistos = new Set();
+  return resultados.filter((slot) => {
+    const instante = new Date(slot.fechaHora).getTime();
+    const clave = Number.isNaN(instante) ? slot.fechaHora : instante;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+}
+
 // Trae los horarios disponibles reales del médico/servicio del turno y reprograma contra el backend.
 // `onConfirmar(nuevaFechaHora)` debe devolver una promesa: si resuelve, cierra; si falla, muestra el error.
 export default function ReprogramarModal({
@@ -50,7 +65,7 @@ export default function ReprogramarModal({
       })
       .then((data) => {
         if (!activo) return;
-        setSlots(data?.resultados || []);
+        setSlots(deduplicarPorInstante(data?.resultados || []));
         setCargandoSlots(false);
       })
       .catch((e) => {
