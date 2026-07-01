@@ -11,7 +11,7 @@ import {
 } from '../api/turnos';
 import { getNotificacionesUsuario } from '../api/notificaciones';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
-import { formatearFechaHoraLarga } from '../utils/formato';
+import { formatearFechaHoraLarga, formatearFechasEnTexto } from '../utils/formato';
 import { fechaHoraDeTurno } from '../utils/fechasTurnos';
 
 const NOTIFICACIONES_RECIENTES = 3;
@@ -35,7 +35,7 @@ function adaptarNotificacion(n) {
     icono,
     variant,
     leida: n.leida,
-    titulo: n.mensaje,
+    titulo: formatearFechasEnTexto(n.mensaje),
     tiempo: formatearFechaHoraLarga(n.fechaHoraCreacion),
     turnoId: n.turnoId,
   };

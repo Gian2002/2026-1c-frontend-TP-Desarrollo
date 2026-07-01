@@ -6,8 +6,7 @@ import { obtenerTurnosMedico } from '../api/turnos';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
 import { esTurnoDeHoy } from '../utils/fechasTurnos';
 import { ORDEN_DIAS, etiquetaDia } from '../utils/diasSemana';
-
-const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+import { formatearFechaHora, partesEnAR } from '../utils/formato';
 
 function fechaInicioDia(fecha) {
   return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
@@ -54,12 +53,11 @@ function contarTurnosReservadosSemana(turnos, referencia = new Date()) {
     }).length;
 }
 
-function esMismoDia(fechaA, fechaB) {
-  return (
-    fechaA.getFullYear() === fechaB.getFullYear() &&
-    fechaA.getMonth() === fechaB.getMonth() &&
-    fechaA.getDate() === fechaB.getDate()
-  );
+// Compara dos instantes por su fecha-calendario en hora AR (no depende del huso local).
+function esMismaFechaAR(isoA, isoB) {
+  const a = partesEnAR(isoA);
+  const b = partesEnAR(isoB);
+  return Boolean(a && b && a.anio === b.anio && a.mes === b.mes && a.dia === b.dia);
 }
 
 function proximoTurnoTexto(turnos) {
@@ -72,18 +70,17 @@ function proximoTurnoTexto(turnos) {
 
   if (!proximo) return 'Sin turnos';
 
-  const { fecha, turno } = proximo;
+  const { turno } = proximo;
+  const iso = turno.fechaHora;
 
-  if (esMismoDia(fecha, ahora)) return `HOY ${turno.hora}`;
+  // Argentina no observa DST, así que sumar 24h da la fecha-calendario AR de mañana.
+  const mananaIso = new Date(ahora.getTime() + 24 * 60 * 60 * 1000).toISOString();
 
-  const manana = new Date(ahora);
-  manana.setDate(manana.getDate() + 1);
-  if (esMismoDia(fecha, manana)) return `Mañana ${turno.hora}`;
+  if (esMismaFechaAR(iso, ahora.toISOString())) return `HOY ${turno.hora}`;
+  if (esMismaFechaAR(iso, mananaIso)) return `Mañana ${turno.hora}`;
 
-  const dia = DIAS_CORTOS[fecha.getDay()];
-  const fechaTexto = `${String(fecha.getDate()).padStart(2, '0')}/${String(fecha.getMonth() + 1).padStart(2, '0')}`;
-
-  return `${dia} ${fechaTexto} ${turno.hora}`;
+  // "Mié 29/06 · 10:30" en hora AR (mismo formateador canónico que el lado paciente).
+  return formatearFechaHora(iso);
 }
 
 function adaptarMedico(data, turnos = []) {

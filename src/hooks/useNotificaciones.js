@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from '../contexts/SessionContext';
 import { getNotificacionesUsuario, marcarNotificacionLeida } from '../api/notificaciones';
-import { formatearFechaHoraLarga } from '../utils/formato';
+import { formatearFechaHoraLarga, formatearFechasEnTexto } from '../utils/formato';
 
 export default function useNotificaciones({ rol }) {
   const { user } = useSession() || {};
@@ -35,7 +35,7 @@ export default function useNotificaciones({ rol }) {
             }
             return {
               id: n.id,
-              mensaje: n.mensaje,
+              mensaje: formatearFechasEnTexto(n.mensaje),
               fecha: formatearFechaHoraLarga(n.fechaHoraCreacion),
               leida: n.leida,
               remitente: remitenteNombre,
