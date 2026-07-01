@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import NotificationBell from '../components/notification-bell/NotificationBell';
+import CartButton from '../components/cart-button/CartButton';
 import Avatar from '../components/avatar/Avatar';
 import Button from '../components/button/Button';
 import Icon from '../components/icon/Icon';
@@ -11,6 +12,9 @@ export default function Topbar({
   user = { name: 'Usuario' },
   notifCount = 0,
   onNotifClick,
+  showCart = false,
+  cartCount = 0,
+  onCartClick,
   onLogout,
   onMenuClick,
 }) {
@@ -37,6 +41,8 @@ export default function Topbar({
         </div>
 
         <div className="sm-top__actions">
+          {showCart && <CartButton count={cartCount} onClick={onCartClick} />}
+
           <NotificationBell count={notifCount} onClick={onNotifClick} />
 
           <Avatar
