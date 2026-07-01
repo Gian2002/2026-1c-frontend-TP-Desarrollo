@@ -1,5 +1,6 @@
 import Card from '../card/Card';
 import Icon from '../icon/Icon';
+import { formatearFechaNacimiento } from '../../utils/formato';
 import './PacienteCard.css';
 
 export default function PacienteCard({
@@ -22,7 +23,7 @@ export default function PacienteCard({
 
       <div className="paciente-card__datos paciente-card__datos--center">
         <DatoPaciente icon="fileText" label="DNI" value={dni} />
-        <DatoPaciente icon="calendar" label="Fecha de nacimiento" value={fechaNacimiento} />
+        <DatoPaciente icon="calendar" label="Fecha de nacimiento" value={formatearFechaNacimiento(fechaNacimiento)} />
         <DatoPaciente icon="calendar" label="Edad" value={`${edad} años`} />
       </div>
 

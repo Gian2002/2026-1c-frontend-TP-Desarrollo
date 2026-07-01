@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { registro as registroApi } from '../api/auth';
+import { registro as registroApi, login as loginApi } from '../api/auth';
+import { crearPaciente } from '../api/pacientes';
+import { crearMedico } from '../api/medicos';
 import { mensajeDeError } from '../api/client';
+import { useSession } from '../contexts/SessionContext';
 import Input from '../components/form/Input';
 import Button from '../components/button/Button';
 import Checkbox from '../components/form/Checkbox';
@@ -15,12 +18,17 @@ export default function RegisterPage() {
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Si el usuario ya se creó y logueó pero falló crear el perfil, guardamos su id
+  // para que el reintento reintente sólo el perfil (no se puede borrar: DELETE es admin-only).
+  const [usuarioPendiente, setUsuarioPendiente] = useState(null);
   const navigate = useNavigate();
+  const { login } = useSession();
 
   const [form, setForm] = useState({
     nombre: '',
     apellido: '',
     dni: '',
+    fechaNacimiento: '',
     email: '',
     password: '',
     matricula: '',
@@ -31,17 +39,30 @@ export default function RegisterPage() {
   };
 
 const validarForm = () => {
-  if (!form.nombre || !form.apellido || !form.dni || !form.email || !form.password) {
+  if (!form.nombre || !form.apellido || !form.email || !form.password) {
     return 'Por favor completá todos los campos requeridos';
   }
 
-  if (rol === 'medico' && !form.matricula) {
-    return 'La matrícula es requerida para médicos';
+  if (rol === 'paciente') {
+    if (!form.dni || !form.fechaNacimiento) {
+      return 'Por favor completá todos los campos requeridos';
+    }
+
+    const dniRegex = /^\d{7,8}$/;
+    if (!dniRegex.test(form.dni)) {
+      return 'El DNI debe tener entre 7 y 8 dígitos numéricos';
+    }
   }
 
-  const dniRegex = /^\d{7,8}$/;
-  if (!dniRegex.test(form.dni)) {
-    return 'El DNI debe tener entre 7 y 8 dígitos numéricos';
+  if (rol === 'medico') {
+    if (!form.matricula) {
+      return 'La matrícula es requerida para médicos';
+    }
+
+    const matriculaRegex = /^\d{1,5}$/;
+    if (!matriculaRegex.test(form.matricula)) {
+      return 'La matrícula debe ser numérica de hasta 5 dígitos';
+    }
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,7 +82,7 @@ const validarForm = () => {
   return null; // todo ok
 };
 
-const handleRegistro = () => {
+const handleRegistro = async () => {
   const errorValidacion = validarForm();
   if (errorValidacion) {
     setError(errorValidacion);
@@ -71,16 +92,59 @@ const handleRegistro = () => {
   setError('');
   setLoading(true);
 
-  registroApi({
-      nombreUsuario: `${form.nombre} ${form.apellido}`,
-      email: form.email,
-      password: form.password,
-      rol,
-      ...(rol === 'medico' && { matricula: form.matricula })
-    })
-      .then(() => navigate('/login'))
-      .catch(err => setError(mensajeDeError(err, 'Error al crear la cuenta')))
-      .finally(() => setLoading(false));
+  const nombreCompleto = `${form.nombre} ${form.apellido}`;
+
+  try {
+    let usuarioId = usuarioPendiente;
+
+    // Paso 1: crear el usuario y loguearse. Se saltea si venimos de un reintento
+    // donde el usuario ya quedó creado (y sólo falló el perfil).
+    if (!usuarioId) {
+      const resp = await registroApi({
+        nombreUsuario: nombreCompleto,
+        email: form.email,
+        password: form.password,
+        rol,
+      });
+      usuarioId = resp?.data?.id ?? resp?.id;
+
+      // El paso 2 exige token (POST /pacientes|medicos no son públicos, y /medicos
+      // requiere rol médico). Nos logueamos para obtenerlo; el interceptor de
+      // apiClient lo toma de localStorage en la request siguiente.
+      const { token } = await loginApi(form.email, form.password);
+      login(token);
+    }
+
+    // Paso 2: crear el perfil (paciente/médico) asociado al usuario, ya autenticado.
+    try {
+      if (rol === 'paciente') {
+        await crearPaciente({
+          nombre: nombreCompleto,
+          dni: form.dni,
+          fechaNacimiento: form.fechaNacimiento,
+          usuario: usuarioId,
+        });
+      } else {
+        await crearMedico({
+          matricula: form.matricula,
+          nombre: nombreCompleto,
+          usuario: usuarioId,
+        });
+      }
+    } catch (errPerfil) {
+      // No hay rollback posible (DELETE /usuarios es admin-only). Recordamos el
+      // usuarioId para que el reintento reintente sólo el perfil, sin recrear el usuario.
+      setUsuarioPendiente(usuarioId);
+      throw errPerfil; // el catch externo muestra el mensaje de error
+    }
+
+    setUsuarioPendiente(null);
+    navigate(rol === 'paciente' ? '/paciente/home' : '/medico/home');
+  } catch (err) {
+    setError(mensajeDeError(err, 'Error al crear la cuenta'));
+  } finally {
+    setLoading(false);
+  }
   };
 
   return (
@@ -144,20 +208,32 @@ const handleRegistro = () => {
             onChange={handleChange('email')}
           />
 
-          <Input
-            label="DNI"
-            type="text"
-            placeholder="Ingresá tu DNI"
-            iconLeft="fileText"
-            value={form.dni}
-            onChange={handleChange('dni')}
-          />
+          {rol === 'paciente' && (
+            <>
+              <Input
+                label="DNI"
+                type="text"
+                placeholder="Ingresá tu DNI"
+                iconLeft="fileText"
+                value={form.dni}
+                onChange={handleChange('dni')}
+              />
+
+              <Input
+                label="Fecha de nacimiento"
+                type="date"
+                iconLeft="calendar"
+                value={form.fechaNacimiento}
+                onChange={handleChange('fechaNacimiento')}
+              />
+            </>
+          )}
 
           {rol === 'medico' && (
             <Input
               label="Matrícula"
               type="text"
-              placeholder="Ingresá tu matrícula"
+              placeholder="Ej: 12345"
               iconLeft="shield"
               value={form.matricula}
               onChange={handleChange('matricula')}
@@ -223,6 +299,7 @@ const handleRegistro = () => {
             className="register-card__submit"
             onClick={handleRegistro}
             disabled={loading}
+            style={{ justifyContent: 'center' }}
           >
             {loading ? 'Creando cuenta...' : 'Crear cuenta'}
           </Button>

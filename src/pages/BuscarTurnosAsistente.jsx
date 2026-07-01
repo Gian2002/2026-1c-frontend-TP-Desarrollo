@@ -17,6 +17,7 @@ import useBusquedaTurnos from '../hooks/useBusquedaTurnos';
 import { useCarrito } from '../contexts/CarritoContext';
 import usePacienteActual from '../hooks/usePacienteActual';
 import { claveSlot } from '../utils/turnosDisponibles';
+import { convertirFechaInputAFechaTurno } from '../utils/fechasTurnos';
 
 import '../styles/pages/BuscarTurnosAsistente.css';
 
@@ -122,7 +123,7 @@ export default function BuscarTurnosAsistente() {
     }
     const fechas =
       ultimaSeleccion.fechaDesde || ultimaSeleccion.fechaHasta
-        ? `${ultimaSeleccion.fechaDesde || '…'} → ${ultimaSeleccion.fechaHasta || '…'}`
+        ? `${convertirFechaInputAFechaTurno(ultimaSeleccion.fechaDesde) || '…'} → ${convertirFechaInputAFechaTurno(ultimaSeleccion.fechaHasta) || '…'}`
         : 'Cualquier fecha';
     return [
       { icon: 'mapPin', texto: sede },
