@@ -17,6 +17,7 @@ const DIAS = {
 };
 
 const ORDEN_DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+const ORDEN_DIAS_LABEL = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
 
@@ -108,9 +109,10 @@ function adaptarMedico(data, turnos = []) {
         (d) => d.sede?.id === sede.id
       );
 
+      // Deduplicar y ordenar días Lunes → Domingo
       const diasUnicos = [...new Set(
         disponibilidades.map((d) => DIAS[d.diaSemana] || d.diaSemana)
-      )];
+      )].sort((a, b) => ORDEN_DIAS_LABEL.indexOf(a) - ORDEN_DIAS_LABEL.indexOf(b));
 
       return {
         nombre: sede.nombre,

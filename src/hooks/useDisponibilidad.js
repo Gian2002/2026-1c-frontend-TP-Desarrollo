@@ -58,13 +58,13 @@ export default function useDisponibilidad() {
 
 
   const armarBloque = (datos) => ({
-    diaSemana: datos.diaSemana,
-    horaDesde: datos.horaDesde,
-    horaHasta: datos.horaHasta,
-    sedeId: datos.sedeId,
-    ...(datos.especialidadId ? { especialidadId: datos.especialidadId } : {}),
-    ...(datos.practicaId ? { practicaId: datos.practicaId } : {}),
-  });
+  diaSemana: datos.diaSemana,
+  horaDesde: datos.horaDesde,
+  horaHasta: datos.horaHasta,
+  sede: datos.sedeId,           // ← sedeId → sede
+  ...(datos.especialidadId ? { especialidad: datos.especialidadId } : {}),  // ← especialidadId → especialidad
+  ...(datos.practicaId ? { practica: datos.practicaId } : {}),              // ← practicaId → practica
+});
 
   const agregarDisponibilidad = (datos) => {
     if (!medico) return;

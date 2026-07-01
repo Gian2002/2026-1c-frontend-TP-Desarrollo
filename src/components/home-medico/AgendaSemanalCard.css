@@ -61,3 +61,11 @@
   font: var(--sm-body-sm);
   color: var(--sm-fg-3);
 }
+
+.home-medico__tr-nuevo-dia td {
+  border-top: 2px solid var(--sm-border);
+}
+
+.home-medico__tabla thead + tbody .home-medico__tr-nuevo-dia:first-child td {
+  border-top: none;
+}

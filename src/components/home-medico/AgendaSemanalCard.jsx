@@ -43,7 +43,10 @@ export default function AgendaSemanalCard({ agenda }) {
             <tbody>
               {grupos.map((grupo) =>
                 grupo.filas.map((row, i) => (
-                  <tr key={`${grupo.dia}-${row.horario}`}>
+                  <tr
+                    key={`${grupo.dia}-${row.horario}`}
+                    className={i === 0 ? 'home-medico__tr-nuevo-dia' : ''}
+                  >
                     {i === 0 && (
                       <td
                         className="home-medico__td-dia"
