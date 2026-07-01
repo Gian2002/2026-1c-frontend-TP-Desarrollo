@@ -100,3 +100,7 @@
     justify-content: center;
   }
 }
+
+.home-medico__perfil-id .sm-pill {
+  align-self: flex-start;
+}

@@ -1,44 +1,166 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-const MEDICO_MOCK = {
-  nombre: 'Dra. Camila Torres',
-  especialidades: ['Dermatología', 'Clínica médica'],
-  matricula: 'M.N. 145982',
-};
-
-const SEDES_MOCK = ['Sede Centro', 'Sede Palermo', 'Teleconsulta'];
-
-const DISPONIBILIDAD_INICIAL = [
-  { id: '1', dia: 'Lunes',     horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Dermatología' },
-  { id: '2', dia: 'Martes',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Clínica médica' },
-  { id: '3', dia: 'Miércoles', horario: '09:00 a 13:00', sede: 'Sede Centro',   modalidad: 'Presencial', servicio: 'Consulta dermatológica' },
-  { id: '4', dia: 'Jueves',    horario: '14:00 a 18:00', sede: 'Sede Palermo',  modalidad: 'Presencial', servicio: 'Dermatología' },
-  { id: '5', dia: 'Sábado',    horario: '09:00 a 12:00', sede: 'Teleconsulta',  modalidad: 'Virtual',    servicio: 'Seguimiento' },
-];
-
-const SERVICIOS_INICIAL = [
-  { id: '1', nombre: 'Dermatología',           categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
-  { id: '2', nombre: 'Clínica médica',         categoria: 'Especialidad', duracion: '30 min', sedes: ['Sede Centro', 'Sede Palermo'], estado: 'Activo' },
-  { id: '3', nombre: 'Control dermatológico',  categoria: 'Práctica',     duracion: '45 min', sedes: ['Sede Centro'],                estado: 'Activo' },
-  { id: '4', nombre: 'Consulta dermatológica', categoria: 'Práctica',     duracion: '60 min', sedes: ['Sede Centro'],                estado: 'Activo' },
-  { id: '5', nombre: 'Seguimiento',            categoria: 'Práctica',     duracion: '20 min', sedes: ['Teleconsulta'],               estado: 'Activo' },
-];
+import { useSession } from '../contexts/SessionContext';
+import useCatalogos from './useCatalogos';
+import { getMedicos } from '../api/catalogos';
+import { mensajeDeError } from '../api/client';
+import {
+  agregarDisponibilidades,
+  eliminarDisponibilidad as eliminarDisponibilidadApi,
+  agregarEspecialidadMedico,
+  eliminarEspecialidadMedico,
+  agregarPracticaMedico,
+  eliminarPracticaMedico,
+} from '../api/disponibilidad';
 
 const CATEGORIA_TAB_MAP = {
   'Especialidades': 'Especialidad',
   'Prácticas':      'Práctica',
 };
 
-export default function useDisponibilidad() {
-  const [disponibilidad, setDisponibilidad] = useState(DISPONIBILIDAD_INICIAL);
-  const [servicios, setServicios]           = useState(SERVICIOS_INICIAL);
-  const [tabDisponibilidad, setTabDisponibilidad] = useState('Todos');
-  const [tabServicios, setTabServicios]           = useState('Todos');
+const ORDEN_DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 
-  const disponibilidadFiltrada = useMemo(() => {
-    if (tabDisponibilidad === 'Todos') return disponibilidad;
-    return disponibilidad.filter((d) => d.modalidad === tabDisponibilidad);
-  }, [disponibilidad, tabDisponibilidad]);
+export default function useDisponibilidad() {
+  const { user } = useSession();
+  const usuarioId = user?.usuarioId || user?.id || user?.sub;
+  const catalogos = useCatalogos();
+
+  const [medico, setMedico] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [tabServicios, setTabServicios] = useState('Todos');
+
+  useEffect(() => {
+    if (!usuarioId) {
+      setMedico(null);
+      setCargando(false);
+      setError('No se pudo identificar al médico logueado.');
+      return;
+    }
+
+    setCargando(true);
+    setError(null);
+
+    getMedicos()
+      .then((medicos) => {
+        const propio = medicos.find((m) => m.usuario?.id === usuarioId);
+        if (!propio) throw new Error('No se encontró el médico asociado a este usuario.');
+        setMedico(propio);
+      })
+      .catch((error) => {
+        console.error('Error al cargar el médico:', error);
+        setMedico(null);
+        setError(mensajeDeError(error, 'No se pudo cargar la disponibilidad.'));
+      })
+      .finally(() => setCargando(false));
+  }, [usuarioId]);
+
+
+  const armarBloque = (datos) => ({
+  diaSemana: datos.diaSemana,
+  horaDesde: datos.horaDesde,
+  horaHasta: datos.horaHasta,
+  sede: datos.sedeId,           // ← sedeId → sede
+  ...(datos.especialidadId ? { especialidad: datos.especialidadId } : {}),  // ← especialidadId → especialidad
+  ...(datos.practicaId ? { practica: datos.practicaId } : {}),              // ← practicaId → practica
+});
+
+  const agregarDisponibilidad = (datos) => {
+    if (!medico) return;
+
+    agregarDisponibilidades(medico.id, [armarBloque(datos)])
+      .then((respuesta) => setMedico(respuesta.data))
+      .catch((error) => {
+        console.error('Error al agregar disponibilidad:', error);
+        setError(mensajeDeError(error, 'No se pudo agregar la disponibilidad.'));
+      });
+  };
+
+  const eliminarDisponibilidad = (bloque) => {
+    if (!medico) return;
+    eliminarDisponibilidadApi(medico.id, bloque.id) 
+      .then((respuesta) => setMedico(respuesta.data))
+      .catch((error) => {
+        console.error('Error al eliminar disponibilidad:', error);
+        setError(mensajeDeError(error, 'No se pudo eliminar la disponibilidad.'));
+      });
+  };
+
+  
+  const editarDisponibilidad = (bloqueViejo, datosNuevos) => {
+    if (!medico) return;
+    eliminarDisponibilidadApi(medico.id, bloqueViejo.id)
+      .then(() => agregarDisponibilidades(medico.id, [armarBloque(datosNuevos)]))
+      .then((respuesta) => setMedico(respuesta.data))
+      .catch((error) => {
+        console.error('Error al editar disponibilidad:', error);
+        setError(mensajeDeError(error, 'No se pudo editar la disponibilidad.'));
+      });
+  };
+
+  const agregarServicio = ({ nombre, codigo, tipo }) => {
+    if (!medico) return;
+
+    const accion = tipo === 'Especialidad'
+      ? agregarEspecialidadMedico(medico.id, nombre)
+      : agregarPracticaMedico(medico.id, codigo);
+
+    accion
+      .then((respuesta) => setMedico(respuesta.data))
+      .catch((error) => {
+        console.error('Error al agregar servicio:', error);
+        setError(mensajeDeError(error, 'No se pudo agregar el servicio.'));
+      });
+  };
+
+  const eliminarServicio = ({ id, tipo }) => {
+    if (!medico) return;
+
+    const accion = tipo === 'Especialidad'
+      ? eliminarEspecialidadMedico(medico.id, id)
+      : eliminarPracticaMedico(medico.id, id);
+
+    accion
+      .then((respuesta) => setMedico(respuesta.data))
+      .catch((error) => {
+        console.error('Error al eliminar servicio:', error);
+        setError(mensajeDeError(error, 'No se pudo eliminar el servicio.'));
+      });
+  };
+
+  const disponibilidadOrdenada = useMemo(() => {
+    const lista = medico?.disponibilidades || [];
+    return [...lista].sort((a, b) => {
+      const diaA = ORDEN_DIAS.indexOf(a.diaSemana);
+      const diaB = ORDEN_DIAS.indexOf(b.diaSemana);
+      if (diaA !== diaB) return diaA - diaB;
+      return a.horaDesde.localeCompare(b.horaDesde);
+    });
+  }, [medico]);
+
+  const servicios = useMemo(() => {
+    if (!medico) return [];
+
+    const catalogoEsp = new Map(catalogos.especialidades.map((e) => [e.id, e]));
+    const catalogoPra = new Map(catalogos.practicas.map((p) => [p.id, p]));
+
+    const esp = (medico.especialidades || []).map((e) => ({
+      id: e.id,
+      tipo: 'Especialidad',
+      categoria: 'Especialidad',
+      nombre: e.nombre,
+      duracion: catalogoEsp.get(e.id)?.duracionTurnoEnMins,
+    }));
+    const pra = (medico.practicas || []).map((p) => ({
+      id: p.id,
+      tipo: 'Práctica',
+      categoria: 'Práctica',
+      nombre: p.nombre,
+      duracion: catalogoPra.get(p.id)?.duracionTurnoEnMins,
+    }));
+    return [...esp, ...pra];
+  }, [medico, catalogos.especialidades, catalogos.practicas]);
 
   const serviciosFiltrados = useMemo(() => {
     if (tabServicios === 'Todos') return servicios;
@@ -46,66 +168,46 @@ export default function useDisponibilidad() {
     return servicios.filter((s) => s.categoria === categoria);
   }, [servicios, tabServicios]);
 
-  const eliminarDisponibilidad = (id) =>
-    setDisponibilidad((prev) => prev.filter((d) => d.id !== id));
-
-  const agregarDisponibilidad = (nueva) =>
-    setDisponibilidad((prev) => [
-      ...prev,
-      { ...nueva, id: String(Date.now()) },
-    ]);
-
-  const agregarServicio = (nuevo) =>
-    setServicios((prev) => [
-      ...prev,
-      { ...nuevo, id: String(Date.now()) },
-    ]);
-
-  const editarServicio = (id, cambios) =>
-    setServicios((prev) =>
-      prev.map((s) => s.id === id ? { ...s, ...cambios } : s)
-    );
-
-  const eliminarServicio = (id) =>
-    setServicios((prev) => prev.filter((s) => s.id !== id));
-
-  const editarDisponibilidad = (id, cambios) =>
-    setDisponibilidad((prev) =>
-      prev.map((d) => d.id === id ? { ...d, ...cambios } : d)
-    );
+  
+  const serviciosDisponiblesParaAgregar = useMemo(() => {
+    const yaTiene = new Set(servicios.map((s) => s.id));
+    const esp = catalogos.especialidades
+      .filter((e) => !yaTiene.has(e.id))
+      .map((e) => ({ id: e.id, nombre: e.nombre, tipo: 'Especialidad' }));
+    const pra = catalogos.practicas
+      .filter((p) => !yaTiene.has(p.id))
+      .map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo, tipo: 'Práctica' }));
+    return [...esp, ...pra];
+  }, [servicios, catalogos.especialidades, catalogos.practicas]);
 
   const stats = useMemo(() => {
-    const sedesUnicas = new Set(disponibilidad.map((d) => d.sede));
+    if (!medico) return { sedesActivas: 0, bloquesHorarios: 0, serviciosActivos: 0 };
+    const sedesUnicas = new Set((medico.disponibilidades || []).map((d) => d.sede?.id).filter(Boolean));
     return {
-      sedesActivas:    sedesUnicas.size,
-      bloquesHorarios: disponibilidad.length,
-      serviciosActivos: servicios.filter((s) => s.estado === 'Activo').length,
+      sedesActivas: sedesUnicas.size,
+      bloquesHorarios: (medico.disponibilidades || []).length,
+      serviciosActivos: servicios.length,
     };
-  }, [disponibilidad, servicios]);
-
-  const sedesDisponibles = SEDES_MOCK;
-
-  const serviciosNombres = useMemo(
-    () => servicios.map((s) => s.nombre),
-    [servicios]
-  );
+  }, [medico, servicios]);
 
   return {
-    medico: MEDICO_MOCK,
-    disponibilidadFiltrada,
+    medico,
+    cargando: cargando || catalogos.cargando,
+    error,
+
+    disponibilidad: disponibilidadOrdenada,
     serviciosFiltrados,
-    tabDisponibilidad,
-    setTabDisponibilidad,
     tabServicios,
     setTabServicios,
-    eliminarDisponibilidad,
+
     agregarDisponibilidad,
     editarDisponibilidad,
-    eliminarServicio,
+    eliminarDisponibilidad,
     agregarServicio,
-    editarServicio,
+    eliminarServicio,
+
     stats,
-    sedesDisponibles,
-    serviciosNombres,
+    sedes: medico?.sedes || [],
+    serviciosDisponiblesParaAgregar,
   };
 }
