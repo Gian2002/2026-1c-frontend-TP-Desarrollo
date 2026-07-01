@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 
 import Modal  from '../modal/Modal';
 import Button from '../../button/Button';
+import { mensajeDeError } from '../../../api/client';
 
 import './AgregarDisponibilidadModal.css';
 
@@ -72,8 +73,10 @@ export default function AgregarDisponibilidadModal({
   sedes = [],      
   servicios = [],  
 }) {
-  const [form,    setForm]    = useState(FORM_INICIAL);
-  const [errores, setErrores] = useState({});
+  const [form,      setForm]      = useState(FORM_INICIAL);
+  const [errores,   setErrores]   = useState({});
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardar, setErrorGuardar] = useState(null);
 
   const modoEditar = disponibilidadAEditar !== null;
 
@@ -81,6 +84,8 @@ export default function AgregarDisponibilidadModal({
     if (open) {
       setForm(parsearDisponibilidad(disponibilidadAEditar));
       setErrores({});
+      setGuardando(false);
+      setErrorGuardar(null);
     }
   }, [open, disponibilidadAEditar]);
 
@@ -122,18 +127,31 @@ export default function AgregarDisponibilidadModal({
 
     const [tipo, id] = form.servicioValue.split(':');
 
-    onConfirm({
+    setGuardando(true);
+    setErrorGuardar(null);
+    Promise.resolve(onConfirm({
       diaSemana: form.dia,
       horaDesde: `${form.horaInicioH}:${form.horaInicioM}`,
       horaHasta: `${form.horaFinH}:${form.horaFinM}`,
       sedeId: form.sedeId,
       ...(tipo === 'esp' ? { especialidadId: id } : { practicaId: id }),
-    });
+    }))
+      .then(() => {
+        setGuardando(false);
+        resetear();
+        onClose();
+      })
+      .catch((e) => {
+        setGuardando(false);
+        setErrorGuardar(mensajeDeError(e, 'No se pudo guardar la disponibilidad.'));
+      });
+  };
+
+  const handleClose = () => {
+    if (guardando) return;
     resetear();
     onClose();
   };
-
-  const handleClose = () => { resetear(); onClose(); };
 
   const inputClass = (campo) =>
     `agregar-disp__input${errores[campo] ? ' agregar-disp__input--error' : ''}`;
@@ -158,9 +176,11 @@ export default function AgregarDisponibilidadModal({
       width={520}
       footer={
         <>
-          <Button variant="secondary" onClick={handleClose}>Cancelar</Button>
-          <Button variant="primary" onClick={handleGuardar}>
-            {modoEditar ? 'Guardar cambios' : 'Guardar disponibilidad'}
+          <Button variant="secondary" onClick={handleClose} disabled={guardando}>Cancelar</Button>
+          <Button variant="primary" onClick={handleGuardar} disabled={guardando}>
+            {guardando
+              ? 'Guardando...'
+              : modoEditar ? 'Guardar cambios' : 'Guardar disponibilidad'}
           </Button>
         </>
       }
@@ -228,6 +248,9 @@ export default function AgregarDisponibilidadModal({
           {errores.servicio && <span className="agregar-disp__error">{errores.servicio}</span>}
         </div>
 
+        {errorGuardar && (
+          <p className="agregar-disp__error" role="alert">{errorGuardar}</p>
+        )}
       </div>
     </Modal>
   );

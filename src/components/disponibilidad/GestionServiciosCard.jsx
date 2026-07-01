@@ -3,7 +3,6 @@ import { Activity, Clock, Trash2, Clipboard } from 'lucide-react';
 import Card from '../card/Card';
 import Pill from '../pill/Pill';
 import Button from '../button/Button';
-import Icon from '../icon/Icon';
 
 import './GestionServiciosCard.css';
 
@@ -14,7 +13,7 @@ const CATEGORIA_VARIANT = {
   Práctica:     'warning',
 };
 
-export default function TablaServicios({
+export default function GestionServiciosCard({
   servicios,
   tabActivo,
   onCambiarTab,

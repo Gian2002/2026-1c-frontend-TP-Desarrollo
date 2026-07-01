@@ -5,19 +5,7 @@ import { getPerfilMedicoDeUsuario } from '../api/usuarios';
 import { obtenerTurnosMedico } from '../api/turnos';
 import { adaptarListaTurnos } from '../utils/adaptarTurno';
 import { esTurnoDeHoy } from '../utils/fechasTurnos';
-
-const DIAS = {
-  LUNES: 'Lunes',
-  MARTES: 'Martes',
-  MIERCOLES: 'Miercoles',
-  JUEVES: 'Jueves',
-  VIERNES: 'Viernes',
-  SABADO: 'Sabado',
-  DOMINGO: 'Domingo',
-};
-
-const ORDEN_DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
-const ORDEN_DIAS_LABEL = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
+import { ORDEN_DIAS, etiquetaDia } from '../utils/diasSemana';
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
 
@@ -90,7 +78,7 @@ function proximoTurnoTexto(turnos) {
 
   const manana = new Date(ahora);
   manana.setDate(manana.getDate() + 1);
-  if (esMismoDia(fecha, manana)) return `Manana ${turno.hora}`;
+  if (esMismoDia(fecha, manana)) return `Mañana ${turno.hora}`;
 
   const dia = DIAS_CORTOS[fecha.getDay()];
   const fechaTexto = `${String(fecha.getDate()).padStart(2, '0')}/${String(fecha.getMonth() + 1).padStart(2, '0')}`;
@@ -109,8 +97,10 @@ function adaptarMedico(data, turnos = []) {
       );
 
       const diasUnicos = [...new Set(
-        disponibilidades.map((d) => DIAS[d.diaSemana] || d.diaSemana)
-      )].sort((a, b) => ORDEN_DIAS_LABEL.indexOf(a) - ORDEN_DIAS_LABEL.indexOf(b));
+        disponibilidades.map((d) => d.diaSemana)
+      )]
+        .sort((a, b) => ORDEN_DIAS.indexOf(a) - ORDEN_DIAS.indexOf(b))
+        .map(etiquetaDia);
 
       return {
         nombre: sede.nombre,
@@ -131,7 +121,7 @@ function adaptarMedico(data, turnos = []) {
   });
 
   const agendaSemanal = disponibilidadesOrdenadas.map((d) => ({
-    dia: DIAS[d.diaSemana] || d.diaSemana,
+    dia: etiquetaDia(d.diaSemana),
     diaSemana: d.diaSemana,
     horario: `${d.horaDesde} a ${d.horaHasta}`,
     sede: d.sede?.nombre || '',
@@ -143,7 +133,7 @@ function adaptarMedico(data, turnos = []) {
       nombre: data.nombre,
       matricula: data.matricula,
       especialidades,
-      modalidad: 'Atencion presencial',
+      modalidad: 'Atención presencial',
       email: data.usuario?.email || '',
     },
     sedes,
@@ -178,13 +168,15 @@ export default function useHomeMedico() {
   });
 
   useEffect(() => {
+    let activo = true;
+
     if (!usuarioId) {
       setEstado((prev) => ({
         ...prev,
         cargando: false,
         error: 'No se pudo cargar el perfil medico.',
       }));
-      return;
+      return undefined;
     }
 
     Promise.all([
@@ -194,6 +186,7 @@ export default function useHomeMedico() {
       obtenerTurnosMedico(usuarioId, { estado: 'futuros' }).then(adaptarListaTurnos),
     ])
       .then(([data, turnos]) => {
+        if (!activo) return;
         setEstado({
           cargando: false,
           error: null,
@@ -201,6 +194,7 @@ export default function useHomeMedico() {
         });
       })
       .catch((error) => {
+        if (!activo) return;
         console.error('Error al cargar el perfil medico:', error);
         setEstado((prev) => ({
           ...prev,
@@ -208,6 +202,10 @@ export default function useHomeMedico() {
           error: 'No se pudo cargar el perfil medico.',
         }));
       });
+
+    return () => {
+      activo = false;
+    };
   }, [usuarioId]);
 
   return estado;

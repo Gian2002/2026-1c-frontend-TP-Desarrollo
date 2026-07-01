@@ -23,6 +23,7 @@ export default function DisponibilidadYServicios() {
     cargando,
     error,
     disponibilidad,
+    servicios,
     serviciosFiltrados,
     tabServicios,
     setTabServicios,
@@ -105,7 +106,7 @@ export default function DisponibilidadYServicios() {
         onConfirm={handleConfirmarDisp}
         disponibilidadAEditar={dispAEditar}
         sedes={sedes}
-        servicios={serviciosFiltrados}
+        servicios={servicios}
       />
 
       <AgregarServicioModal
