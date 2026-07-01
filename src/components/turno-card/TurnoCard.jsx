@@ -213,6 +213,7 @@ function TurnoActions({
         open={cancelModal.isOpen}
         onClose={cancelModal.closeModal}
         onConfirmar={handleConfirmarCancelar}
+        variant={variant}
       />
 
       <ReprogramarModal
@@ -251,11 +252,13 @@ export default function TurnoCard({
         <TurnoInfoPaciente turno={turno} />
       )}
 
-      <div className="turno-card__costo-col">
-        {costoFormateado && (
-          <span className="turno-card__costo">{costoFormateado}</span>
-        )}
-      </div>
+      {!esMedico && (
+        <div className="turno-card__costo-col">
+          {costoFormateado && (
+            <span className="turno-card__costo">{costoFormateado}</span>
+          )}
+        </div>
+      )}
 
       <div className="turno-card__estado">
         <Pill variant={ESTADO_VARIANT[turno.estado] || 'neutral'}>

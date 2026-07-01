@@ -36,16 +36,20 @@ export default function DetallePaciente() {
     error: errorPaciente,
   } = usePacienteDetalle(id);
 
+  // El endpoint de turnos del paciente busca por usuarioId, no por el _id del paciente.
+  // Lo tomamos del paciente ya cargado; hasta entonces estos hooks no disparan (guarda interna).
+  const usuarioId = paciente?.usuarioId;
+
   const {
     stats,
     cargando: cargandoStats,
-  } = usePacienteStats(id);
+  } = usePacienteStats(usuarioId);
 
   const {
     turnos,
     cargando: cargandoTurnos,
   } = useHistorialTurnos({
-    pacienteId: id,
+    pacienteId: usuarioId,
     busqueda: busquedaTurnos,
     estado: estadoTurnos,
   });
