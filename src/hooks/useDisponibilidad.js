@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useSession } from '../contexts/SessionContext';
 import useCatalogos from './useCatalogos';
-import { getMedicos } from '../api/catalogos';
+import { getMedicoPorId, actualizarMedico } from '../api/medicos';
+import { getPerfilMedicoDeUsuario } from '../api/usuarios';
 import { mensajeDeError } from '../api/client';
+import { ORDEN_DIAS } from '../utils/diasSemana';
 import {
   agregarDisponibilidades,
   eliminarDisponibilidad as eliminarDisponibilidadApi,
@@ -18,8 +20,6 @@ const CATEGORIA_TAB_MAP = {
   'Prácticas':      'Práctica',
 };
 
-const ORDEN_DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
-
 export default function useDisponibilidad() {
   const { user } = useSession();
   const usuarioId = user?.usuarioId || user?.id || user?.sub;
@@ -31,30 +31,47 @@ export default function useDisponibilidad() {
 
   const [tabServicios, setTabServicios] = useState('Todos');
 
+  // Trae el médico logueado completo (con disponibilidades, especialidades y
+  // prácticas). Reutilizada por la carga inicial y tras cada mutación para
+  // refrescar el estado sin depender del shape de respuesta de cada endpoint.
+  const cargarMedico = useCallback(() => {
+    if (!usuarioId) return Promise.resolve(null);
+    return getPerfilMedicoDeUsuario(usuarioId)
+      .then((perfilUsuario) => getMedicoPorId(perfilUsuario.perfilId))
+      .then((propio) => {
+        setMedico(propio);
+        return propio;
+      });
+  }, [usuarioId]);
+
   useEffect(() => {
+    let activo = true;
+
     if (!usuarioId) {
       setMedico(null);
       setCargando(false);
       setError('No se pudo identificar al médico logueado.');
-      return;
+      return undefined;
     }
 
     setCargando(true);
     setError(null);
 
-    getMedicos()
-      .then((medicos) => {
-        const propio = medicos.find((m) => m.usuario?.id === usuarioId);
-        if (!propio) throw new Error('No se encontró el médico asociado a este usuario.');
-        setMedico(propio);
-      })
+    cargarMedico()
       .catch((error) => {
+        if (!activo) return;
         console.error('Error al cargar el médico:', error);
         setMedico(null);
         setError(mensajeDeError(error, 'No se pudo cargar la disponibilidad.'));
       })
-      .finally(() => setCargando(false));
-  }, [usuarioId]);
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [usuarioId, cargarMedico]);
 
 
   const armarBloque = (datos) => ({
@@ -66,67 +83,64 @@ export default function useDisponibilidad() {
   ...(datos.practicaId ? { practica: datos.practicaId } : {}),              
 });
 
+  // Las mutaciones devuelven la promesa (para que el modal muestre error inline
+  // y cierre solo si tuvo éxito) y re-fetchean el médico para refrescar el estado.
   const agregarDisponibilidad = (datos) => {
-    if (!medico) return;
-
-    agregarDisponibilidades(medico.id, [armarBloque(datos)])
-      .then((respuesta) => setMedico(respuesta.data))
-      .catch((error) => {
-        console.error('Error al agregar disponibilidad:', error);
-        setError(mensajeDeError(error, 'No se pudo agregar la disponibilidad.'));
-      });
+    if (!medico) return Promise.resolve();
+    return agregarDisponibilidades(medico.id, [armarBloque(datos)])
+      .then(() => cargarMedico());
   };
 
   const eliminarDisponibilidad = (bloque) => {
-    if (!medico) return;
-    eliminarDisponibilidadApi(medico.id, bloque.id) 
-      .then((respuesta) => setMedico(respuesta.data))
-      .catch((error) => {
-        console.error('Error al eliminar disponibilidad:', error);
-        setError(mensajeDeError(error, 'No se pudo eliminar la disponibilidad.'));
-      });
+    if (!medico) return Promise.resolve();
+    return eliminarDisponibilidadApi(medico.id, bloque.id)
+      .then(() => cargarMedico());
   };
 
-  
+  // Alta primero, baja después: si el alta falla (p. ej. sede/servicio inválido)
+  // el bloque original queda intacto en vez de perderse.
   const editarDisponibilidad = (bloqueViejo, datosNuevos) => {
-    if (!medico) return;
-    eliminarDisponibilidadApi(medico.id, bloqueViejo.id)
-      .then(() => agregarDisponibilidades(medico.id, [armarBloque(datosNuevos)]))
-      .then((respuesta) => setMedico(respuesta.data))
-      .catch((error) => {
-        console.error('Error al editar disponibilidad:', error);
-        setError(mensajeDeError(error, 'No se pudo editar la disponibilidad.'));
-      });
+    if (!medico) return Promise.resolve();
+    return agregarDisponibilidades(medico.id, [armarBloque(datosNuevos)])
+      .then(() => eliminarDisponibilidadApi(medico.id, bloqueViejo.id))
+      .then(() => cargarMedico());
   };
 
   const agregarServicio = ({ nombre, codigo, tipo }) => {
-    if (!medico) return;
-
+    if (!medico) return Promise.resolve();
     const accion = tipo === 'Especialidad'
       ? agregarEspecialidadMedico(medico.id, nombre)
       : agregarPracticaMedico(medico.id, codigo);
-
-    accion
-      .then((respuesta) => setMedico(respuesta.data))
-      .catch((error) => {
-        console.error('Error al agregar servicio:', error);
-        setError(mensajeDeError(error, 'No se pudo agregar el servicio.'));
-      });
+    return accion.then(() => cargarMedico());
   };
 
   const eliminarServicio = ({ id, tipo }) => {
-    if (!medico) return;
-
+    if (!medico) return Promise.resolve();
     const accion = tipo === 'Especialidad'
       ? eliminarEspecialidadMedico(medico.id, id)
       : eliminarPracticaMedico(medico.id, id);
+    return accion.then(() => cargarMedico());
+  };
 
-    accion
-      .then((respuesta) => setMedico(respuesta.data))
-      .catch((error) => {
-        console.error('Error al eliminar servicio:', error);
-        setError(mensajeDeError(error, 'No se pudo eliminar el servicio.'));
-      });
+  // Las sedes no tienen endpoint de alta/baja por médico (a diferencia de
+  // especialidades y prácticas). Se gestionan reenviando la lista completa de
+  // ids con PUT /medicos/:id, que hace un update parcial del campo `sedes`.
+  const idsSedesActuales = () =>
+    (medico?.sedes || []).map((s) => String(s.id));
+
+  const agregarSede = (sedeId) => {
+    if (!medico) return Promise.resolve();
+    const ids = idsSedesActuales();
+    if (ids.includes(String(sedeId))) return Promise.resolve();
+    return actualizarMedico(medico.id, { sedes: [...ids, String(sedeId)] })
+      .then(() => cargarMedico());
+  };
+
+  const eliminarSede = (sede) => {
+    if (!medico) return Promise.resolve();
+    const ids = idsSedesActuales().filter((id) => id !== String(sede.id));
+    return actualizarMedico(medico.id, { sedes: ids })
+      .then(() => cargarMedico());
   };
 
   const disponibilidadOrdenada = useMemo(() => {
@@ -180,6 +194,30 @@ export default function useDisponibilidad() {
     return [...esp, ...pra];
   }, [servicios, catalogos.especialidades, catalogos.practicas]);
 
+  // Sedes propias del médico, enriquecidas con la dirección del catálogo
+  // (el DTO embebido del médico solo trae id y nombre).
+  const sedes = useMemo(() => {
+    const catalogoSedes = new Map(catalogos.sedes.map((s) => [String(s.id), s]));
+    return (medico?.sedes || []).map((s) => ({
+      id: s.id,
+      nombre: s.nombre,
+      direccion: catalogoSedes.get(String(s.id))?.direccion,
+    }));
+  }, [medico, catalogos.sedes]);
+
+  // Sedes del catálogo que el médico todavía no tiene asociadas.
+  const sedesDisponiblesParaAgregar = useMemo(() => {
+    const yaTiene = new Set((medico?.sedes || []).map((s) => String(s.id)));
+    return catalogos.sedes.filter((s) => !yaTiene.has(String(s.id)));
+  }, [medico, catalogos.sedes]);
+
+  // Ids de sedes referenciadas por alguna disponibilidad: no se pueden quitar
+  // sin dejar disponibilidades apuntando a una sede que el médico ya no tiene.
+  const sedesEnUso = useMemo(
+    () => new Set((medico?.disponibilidades || []).map((d) => String(d.sede?.id)).filter(Boolean)),
+    [medico]
+  );
+
   const stats = useMemo(() => {
     if (!medico) return { sedesActivas: 0, bloquesHorarios: 0, serviciosActivos: 0 };
     const sedesUnicas = new Set((medico.disponibilidades || []).map((d) => d.sede?.id).filter(Boolean));
@@ -196,6 +234,7 @@ export default function useDisponibilidad() {
     error,
 
     disponibilidad: disponibilidadOrdenada,
+    servicios,
     serviciosFiltrados,
     tabServicios,
     setTabServicios,
@@ -205,9 +244,13 @@ export default function useDisponibilidad() {
     eliminarDisponibilidad,
     agregarServicio,
     eliminarServicio,
+    agregarSede,
+    eliminarSede,
 
     stats,
-    sedes: medico?.sedes || [],
+    sedes,
+    sedesDisponiblesParaAgregar,
+    sedesEnUso,
     serviciosDisponiblesParaAgregar,
   };
 }

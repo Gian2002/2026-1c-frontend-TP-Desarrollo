@@ -9,3 +9,9 @@ export function crearMedico(body) {
 export function getMedicoPorId(id) {
   return apiClient.get(`/medicos/${id}`).then((res) => res.data);
 }
+
+// PUT /medicos/:id → { message, data: medicoDTO }. Update parcial: solo pisa los
+// campos enviados. Para gestionar las sedes del médico se manda { sedes: [ids] }.
+export function actualizarMedico(id, body) {
+  return apiClient.put(`/medicos/${id}`, body).then((res) => res.data);
+}

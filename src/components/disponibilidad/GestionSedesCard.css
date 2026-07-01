@@ -1,0 +1,136 @@
+.tabla-sedes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-4);
+  padding: var(--sm-space-5);
+}
+
+.tabla-sedes__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-space-4);
+  flex-wrap: wrap;
+}
+
+.tabla-sedes__titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-3);
+  flex-wrap: wrap;
+}
+
+.tabla-sedes__titulo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-red-tint);
+  color: var(--sm-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tabla-sedes__titulo-grupo h2 {
+  margin: 0;
+}
+
+.tabla-sedes__wrap {
+  overflow-x: auto;
+}
+
+.tabla-sedes__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 520px;
+}
+
+.tabla-sedes__tabla th:nth-child(1) { width: 35%; }
+.tabla-sedes__tabla th:nth-child(2) { width: 45%; }
+.tabla-sedes__tabla th:nth-child(3) { width: 20%; }
+
+.tabla-sedes__tabla th:last-child {
+  text-align: center;
+}
+
+.tabla-sedes__tabla th {
+  text-align: left;
+  font: var(--sm-label);
+  color: var(--sm-fg-3);
+  padding: var(--sm-space-2) var(--sm-space-3);
+  border-bottom: 1px solid var(--sm-border);
+  white-space: nowrap;
+}
+
+.tabla-sedes__tabla td {
+  padding: var(--sm-space-3);
+  border-bottom: 1px solid var(--sm-border);
+  font: var(--sm-body-sm);
+  color: var(--sm-fg-2);
+  vertical-align: middle;
+}
+
+.tabla-sedes__tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-sedes__nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-2);
+  font-weight: 600;
+  color: var(--sm-fg-1);
+}
+
+.tabla-sedes__pin {
+  color: var(--sm-red);
+  flex-shrink: 0;
+}
+
+.tabla-sedes__direccion {
+  color: var(--sm-fg-2);
+}
+
+.tabla-sedes__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabla-sedes__btn-del {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: var(--sm-body-sm);
+  font-weight: 600;
+  padding: 0;
+  color: var(--sm-danger-fg);
+  transition: opacity 0.15s;
+}
+
+.tabla-sedes__btn-del:hover:not(:disabled) {
+  opacity: 0.7;
+}
+
+.tabla-sedes__btn-del:disabled {
+  color: var(--sm-fg-3);
+  cursor: not-allowed;
+}
+
+.tabla-sedes__vacio {
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sm-fg-3);
+}
+
+.tabla-sedes__vacio p {
+  margin: 0;
+  font-size: 14px;
+}

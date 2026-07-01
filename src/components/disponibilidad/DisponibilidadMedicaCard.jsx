@@ -4,22 +4,9 @@ import { MapPin, Pencil, Trash2, Info } from 'lucide-react';
 import Card from '../card/Card';
 import Button from '../button/Button';
 import Icon from '../icon/Icon';
+import { DIA_LABELS } from '../../utils/diasSemana';
 
 import './DisponibilidadMedicaCard.css';
-
-const DIA_LABELS = {
-  LUNES:     'Lunes',
-  MARTES:    'Martes',
-  MIERCOLES: 'Miércoles',
-  JUEVES:    'Jueves',
-  VIERNES:   'Viernes',
-  SABADO:    'Sábado',
-  DOMINGO:   'Domingo',
-};
-
-function claveBloque(row) {
-  return `${row.diaSemana}-${row.horaDesde}-${row.horaHasta}`;
-}
 
 function agruparPorDia(disponibilidad) {
   const grupos = [];
@@ -36,7 +23,7 @@ function agruparPorDia(disponibilidad) {
   return grupos;
 }
 
-export default function TablaDisponibilidad({
+export default function DisponibilidadMedicaCard({
   disponibilidad,
   onAgregar,
   onEditar,
@@ -77,7 +64,7 @@ export default function TablaDisponibilidad({
               <tbody>
                 {grupos.map((grupo) => (
                   grupo.bloques.map((row, i) => (
-                    <tr key={claveBloque(row)} className={i === 0 ? 'tabla-disp__tr-nuevo-dia' : ''}>
+                    <tr key={row.id} className={i === 0 ? 'tabla-disp__tr-nuevo-dia' : ''}>
                       {i === 0 && (
                         <td className="tabla-disp__td-dia" rowSpan={grupo.bloques.length}>
                           {DIA_LABELS[grupo.dia] || grupo.dia}

@@ -79,6 +79,16 @@ export function formatearFechaHoraLarga(iso) {
   return p ? `${p.dia}/${p.mes}/${p.anio} ${p.hora}:${p.minuto}` : '';
 }
 
+// Reemplaza fechas ISO (ej. "2026-06-29T13:30:00.000Z") embebidas en un texto por el
+// formato largo en hora AR ("29/06/2026 10:30"). El backend arma algunos mensajes de
+// notificación incrustando la fecha cruda con toISOString(); esto las normaliza.
+const RE_ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z/g;
+
+export function formatearFechasEnTexto(texto) {
+  if (!texto) return texto;
+  return String(texto).replace(RE_ISO, (iso) => formatearFechaHoraLarga(iso) || iso);
+}
+
 // Fecha de nacimiento a "DD/MM/YYYY". Acepta ISO ("1990-05-20T00:00:00.000Z"),
 // "YYYY-MM-DD" o un valor ya en "DD/MM/YYYY" (idempotente). Parseo manual sobre la
 // parte de fecha para que no dependa del huso horario (un nacimiento no tiene hora).

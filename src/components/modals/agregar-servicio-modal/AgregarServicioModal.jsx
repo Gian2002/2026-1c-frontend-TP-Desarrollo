@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 
 import Modal  from '../modal/Modal';
 import Button from '../../button/Button';
+import { mensajeDeError } from '../../../api/client';
 
 import './AgregarServicioModal.css';
 
@@ -19,13 +20,17 @@ export default function AgregarServicioModal({
   onConfirm,
   servicios = [], 
 }) {
-  const [form,    setForm]    = useState(FORM_INICIAL);
-  const [errores, setErrores] = useState({});
+  const [form,      setForm]      = useState(FORM_INICIAL);
+  const [errores,   setErrores]   = useState({});
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardar, setErrorGuardar] = useState(null);
 
   useEffect(() => {
     if (open) {
       setForm(FORM_INICIAL);
       setErrores({});
+      setGuardando(false);
+      setErrorGuardar(null);
     }
   }, [open]);
 
@@ -45,12 +50,25 @@ export default function AgregarServicioModal({
     }
 
     const servicio = JSON.parse(form.servicioValue);
-    onConfirm(servicio); 
+    setGuardando(true);
+    setErrorGuardar(null);
+    Promise.resolve(onConfirm(servicio))
+      .then(() => {
+        setGuardando(false);
+        resetear();
+        onClose();
+      })
+      .catch((e) => {
+        setGuardando(false);
+        setErrorGuardar(mensajeDeError(e, 'No se pudo agregar el servicio.'));
+      });
+  };
+
+  const handleClose = () => {
+    if (guardando) return;
     resetear();
     onClose();
   };
-
-  const handleClose = () => { resetear(); onClose(); };
 
   const inputClass = (campo) =>
     `agregar-serv__input${errores[campo] ? ' agregar-serv__input--error' : ''}`;
@@ -68,8 +86,10 @@ export default function AgregarServicioModal({
       width={480}
       footer={
         <>
-          <Button variant="secondary" onClick={handleClose}>Cancelar</Button>
-          <Button variant="primary" onClick={handleGuardar}>Agregar servicio</Button>
+          <Button variant="secondary" onClick={handleClose} disabled={guardando}>Cancelar</Button>
+          <Button variant="primary" onClick={handleGuardar} disabled={guardando}>
+            {guardando ? 'Agregando...' : 'Agregar servicio'}
+          </Button>
         </>
       }
     >
@@ -96,6 +116,10 @@ export default function AgregarServicioModal({
             </span>
           )}
         </div>
+
+        {errorGuardar && (
+          <p className="agregar-serv__error" role="alert">{errorGuardar}</p>
+        )}
       </div>
     </Modal>
   );

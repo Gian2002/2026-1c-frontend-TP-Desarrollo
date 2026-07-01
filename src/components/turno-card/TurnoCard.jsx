@@ -25,7 +25,7 @@ function TurnoInfoMedico({ turno }) {
   const paciente = turno.paciente || {};
   const datosPaciente = [
     paciente.dni ? `DNI ${paciente.dni}` : null,
-    paciente.edad ? `${paciente.edad} anos` : null,
+    paciente.edad ? `${paciente.edad} años` : null,
   ].filter(Boolean).join(' - ');
   const cobertura = [
     paciente.obraSocial,
